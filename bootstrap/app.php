@@ -33,8 +33,13 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prependToPriorityList(\Illuminate\Routing\Middleware\SubstituteBindings::class, InitializeTenancyFromAuthenticatedUser::class);
+        $middleware->prependToPriorityList(\Illuminate\Routing\Middleware\SubstituteBindings::class, InitializeTenancyForCustomer::class);
+        $middleware->web(append: [\App\Http\Middleware\BoundSupportSession::class]);
+        $middleware->prependToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \App\Http\Middleware\BoundSupportSession::class);
         $middleware->alias([
             'active.user' => EnsureActiveUser::class,
+            'audit.privileged' => \App\Http\Middleware\AuditPrivilegedAction::class,
             'central.user' => EnsureCentralUser::class,
             'employee.panel' => EnsureEmployeePanelAccess::class,
             'impersonating' => EnsureImpersonatingSession::class,
@@ -50,6 +55,22 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->report(function (\Throwable $error) {
+            $reference = (string) \Illuminate\Support\Str::uuid();
+            request()->attributes->set('error_reference', $reference);
+            logger()->error('Application request failed.', ['reference' => $reference, 'type' => $error::class]);
+            return false;
+        });
+        $exceptions->respond(function ($response) {
+            if ($response->getStatusCode() < 500) {
+                return $response;
+            }
+            $reference = request()->attributes->get('error_reference') ?? (string) \Illuminate\Support\Str::uuid();
+            $message = 'Unable to complete this request.';
+            return request()->expectsJson()
+                ? response()->json(['message' => $message, 'reference' => $reference], $response->getStatusCode(), ['X-Request-ID' => $reference])
+                : response($message.' Reference: '.$reference, $response->getStatusCode(), ['Content-Type' => 'text/plain', 'X-Request-ID' => $reference]);
+        });
         $exceptions->render(function (InvalidTenantStatusTransitionException $exception, $request) {
             if ($request->expectsJson()) {
                 return response()->json([

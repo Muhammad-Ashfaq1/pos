@@ -6,7 +6,21 @@ on:
       - develop
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, gd, zip
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - run: python3 tests/run-isolated.py
+      - run: node --test tests/js/pos-rendering.test.cjs
+
   deploy:
+    needs: verify
     runs-on: ubuntu-latest
 
     steps:
@@ -44,6 +58,8 @@ jobs:
             --exclude='storage/framework/cache/*' \
             --exclude='storage/framework/sessions/*' \
             --exclude='storage/framework/views/*' \
+            --exclude='storage/app/account-media/**' \
+            --exclude='storage/app/public/avatars/**' \
             --exclude='storage/app/public/users/**' \
             --exclude='storage/app/public/shops/**' \
             --exclude='storage/app/public/products/**' \

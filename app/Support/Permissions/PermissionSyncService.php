@@ -50,6 +50,7 @@ class PermissionSyncService
     private function syncSuperAdmins(): Collection
     {
         $superAdmins = User::query()
+            ->whereNull('tenant_id')
             ->where('role', User::SUPER_ADMIN)
             ->get();
 

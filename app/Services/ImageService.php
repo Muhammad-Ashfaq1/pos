@@ -103,6 +103,8 @@ class ImageService
         ?Authenticatable $user = null,
         string $disk = 'public',
     ): Image {
+        abort_if($disk === 'public' && ! ($model instanceof \App\Models\Product), 403);
+        abort_unless(in_array($file->getMimeType(), ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true) && $file->getSize() <= 5120 * 1024, 422);
         $upload = FileUploadManager::uploadFile($file, $this->buildPathPrefix($model), $disk);
 
         try {
@@ -112,7 +114,7 @@ class ImageService
                 'file_name' => $upload['doc_name'] ?? null,
                 'original_name' => $upload['original_doc_name'] ?? $file->getClientOriginalName(),
                 'extension' => $upload['doc_type'] ?? $file->getClientOriginalExtension(),
-                'mime_type' => $file->getClientMimeType(),
+                'mime_type' => $file->getMimeType(),
                 'size' => $file->getSize(),
                 'collection' => $collection,
                 'sort_order' => $sortOrder ?? 1,

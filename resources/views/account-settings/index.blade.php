@@ -41,7 +41,7 @@
                     @include('partials._theme-picker')
                 @endif
 
-                @if (auth()->user()?->isEmployee())
+                @if (auth('web')->user()?->isEmployee())
                     @include('account-settings.partials.workspace-form')
                 @endif
             </div>

@@ -129,7 +129,7 @@ class PortalController extends Controller
             throw ValidationException::withMessages(['shop' => 'Shop not found.']);
         }
 
-        $portal->resetPassword($tenant, $data['email'], $data['token'], $data['password']);
+        app(\App\Support\Tenancy\TenantContext::class)->run($tenant, fn () => $portal->resetPassword($tenant, $data['email'], $data['token'], $data['password']));
 
         return redirect()->route('login')->with('success', 'Password set. You can now sign in.');
     }

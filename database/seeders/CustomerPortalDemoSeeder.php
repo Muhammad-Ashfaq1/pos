@@ -20,12 +20,10 @@ use Illuminate\Support\Str;
  * earned through the real checkout path) and a credit-earning customer group.
  *
  * Idempotent: re-running tops customers up to the target number of paid orders
- * rather than duplicating everything. Login password for every demo customer
- * is "password" at the tenant's slug (the "shop code" on the portal login).
+ * rather than duplicating everything. Credentials come from the explicit demo environment.
  */
 class CustomerPortalDemoSeeder extends Seeder
 {
-    private const PASSWORD = 'password';
 
     private const ORDERS_PER_CUSTOMER = 3;
 
@@ -40,6 +38,7 @@ class CustomerPortalDemoSeeder extends Seeder
 
     public function run(): void
     {
+        DemoEnvironment::check();
         $tenant = Tenant::query()
             ->where('owner_email', '!=', 'alrukanalthaki@gmail.com')
             ->orderBy('id')
@@ -113,7 +112,6 @@ class CustomerPortalDemoSeeder extends Seeder
             $this->command?->info("Portal customer ready: {$customer->email} (balance ".number_format((float) $customer->fresh()->credit_balance, 2).')');
         }
 
-        $this->command?->info('Portal web login → /login with email + password "'.self::PASSWORD.'" (no shop code).');
         $this->command?->info('Flutter/token API login also needs shop code: '.$tenant->slug.'.');
     }
 
@@ -149,7 +147,7 @@ class CustomerPortalDemoSeeder extends Seeder
             'name' => $definition['name'],
             'email' => $definition['email'],
             'phone' => $definition['phone'],
-            'password' => self::PASSWORD,
+            'password' => DemoEnvironment::password(),
             'portal_enabled' => true,
             'password_set_at' => now(),
             'email_verified_at' => now(),

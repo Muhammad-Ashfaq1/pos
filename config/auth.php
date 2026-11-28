@@ -74,7 +74,7 @@ return [
         ],
 
         'customers' => [
-            'driver' => 'eloquent',
+            'driver' => 'portal-identity',
             'model' => App\Models\Customer::class,
         ],
     ],

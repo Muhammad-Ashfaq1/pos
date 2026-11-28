@@ -83,6 +83,8 @@ class PermissionSeeder extends Seeder
             'vehicles.manage',
             'reminders.manage',
             'reports.view',
+            'reports.export',
+            'orders.share',
             'audit-logs.view',
             'settings.manage',
         ];

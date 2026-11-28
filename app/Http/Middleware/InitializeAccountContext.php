@@ -24,6 +24,8 @@ class InitializeAccountContext
             return app(InitializeTenancyFromAuthenticatedUser::class)->handle($request, $next);
         }
 
+        abort_unless($user?->is_active && $user->isSuperAdmin(), 403);
+
         return $next($request);
     }
 }

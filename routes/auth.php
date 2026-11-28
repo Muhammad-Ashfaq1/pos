@@ -33,13 +33,14 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth:web,customer', 'account.context'])
     ->controller(AccountSettingsController::class)
     ->group(function () {
+        Route::get('/account/avatar', 'avatar')->name('account.avatar');
         Route::get('/account/profile', 'profile')->name('account.profile');
         Route::post('/account/profile', 'updateProfile')->name('account.profile.update');
         Route::get('/account/password', 'password')->name('account.password');
         Route::post('/account/password', 'updatePassword')->name('account.password.update');
     });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth:web', 'account.context'])->group(function () {
     Route::put('/account/theme', [ThemePreferencesController::class, 'update'])
         ->name('account.theme.update');
     Route::put('/account/theme/tenant', [ThemePreferencesController::class, 'updateTenant'])

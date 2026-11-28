@@ -87,10 +87,10 @@
                 <span class="menu-header-text">Session</span>
             </li>
             <li class="menu-item">
-                <a href="{{ route('admin.impersonate.stop') }}" class="menu-link text-warning">
+                <form method="POST" action="{{ route('admin.impersonate.stop') }}">@csrf<button type="submit" class="menu-link text-warning">
                     <i class="menu-icon icon-base ti tabler-user-x"></i>
                     <div>Stop Impersonation</div>
-                </a>
+                </button></form>
             </li>
         @endif
     </ul>

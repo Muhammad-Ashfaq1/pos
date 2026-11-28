@@ -15,7 +15,7 @@ class ApprovedShopSeeder extends Seeder
 
     /**
      * Featured demo shop (shop #1) — Al Rukn Al Thaki, Sharjah UAE.
-     * Password is shop-specific (not TENANT_DEMO_PASSWORD). Override via FEATURED_SHOP_PASSWORD.
+     * Requires an explicitly supplied demo credential.
      */
     private const FEATURED_SHOP = [
         'name' => 'Al Rukn Al Thaki',
@@ -23,7 +23,6 @@ class ApprovedShopSeeder extends Seeder
         'owner_name' => 'Faisal Raza',
         'owner_email' => 'alrukanalthaki@gmail.com',
         'owner_phone' => '+971 50 719 3052',
-        'password' => 'RkTh@m7Kq2!xP9vL',
         'business_type' => 'Oil Change & Quick Service',
         'website_url' => 'https://alruknalthaki.com/',
         'address' => '1 Street 4, Industrial Area',
@@ -56,9 +55,10 @@ class ApprovedShopSeeder extends Seeder
 
     public function run(): void
     {
+        DemoEnvironment::check();
         $superAdminId = User::query()->where('role', User::SUPER_ADMIN)->value('id');
         $emailDomain = trim((string) env('SEED_EMAIL_DOMAIN', 'obtainsolutions.com'), '@');
-        $password = (string) env('TENANT_DEMO_PASSWORD', 'password');
+        $password = DemoEnvironment::password();
         $websiteBase = rtrim((string) env('DEMO_SHOP_WEBSITE_BASE_URL', 'https://shops.obtainsolutions.com'), '/');
         $monthlyPlan = Plan::query()->where('slug', 'starter-monthly')->first()
             ?? Plan::query()->where('duration_days', 30)->first();
@@ -131,7 +131,7 @@ class ApprovedShopSeeder extends Seeder
     private function seedFeaturedShop(?int $superAdminId): void
     {
         $shop = self::FEATURED_SHOP;
-        $password = (string) env('FEATURED_SHOP_PASSWORD', $shop['password']);
+        $password = DemoEnvironment::password();
         $settings = Tenant::defaultSettings();
         $settings['business_hours'] = $shop['business_hours'];
         $settings['branding']['tagline'] = $shop['tagline'];
@@ -225,7 +225,7 @@ class ApprovedShopSeeder extends Seeder
         app(RolePermissionSeeder::class)->seedForTenant($tenant);
 
         $this->command?->info(sprintf(
-            'Featured shop: %s — login %s (shop-specific password; override with FEATURED_SHOP_PASSWORD)',
+            'Featured shop: %s — login %s',
             $shop['name'],
             $shop['owner_email']
         ));

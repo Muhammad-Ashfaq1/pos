@@ -9,20 +9,22 @@ class TenantContext
 {
     public function current(): ?Tenant
     {
-        if (function_exists('tenant') && tenant()) {
-            return tenant();
+        return tenant();
+    }
+
+    public function run(Tenant $tenant, callable $action): mixed
+    {
+        $previous = $this->current();
+        $this->initialize($tenant);
+        try {
+            return $action();
+        } finally {
+            if ($previous) {
+                $this->initialize($previous);
+            } else {
+                $this->end();
+            }
         }
-
-        /** @var User|null $user */
-        $user = auth()->user();
-
-        if (! $user?->tenant_id) {
-            return null;
-        }
-
-        $user->loadMissing('tenant');
-
-        return $user->tenant;
     }
 
     public function id(): ?int
@@ -47,9 +49,7 @@ class TenantContext
             return null;
         }
 
-        $user->loadMissing('tenant');
-
-        return $user->tenant;
+        return $user->tenant()->first();
     }
 
     public function end(): void

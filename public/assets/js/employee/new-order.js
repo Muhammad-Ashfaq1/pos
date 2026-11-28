@@ -704,12 +704,23 @@
             + '</button>';
     }
 
+    function productImageUrl(value) {
+        if (!value) return '';
+        try {
+            const url = new URL(value, window.location.href);
+            return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+        } catch {
+            return '';
+        }
+    }
+
     function buildProductDetailCard(item) {
         const price = formatMoney(Number(item.sale_price || 0));
         const stock = parseInt(item.current_stock, 10) || 0;
         const sku = item.sku || '—';
         const barcode = item.barcode || '—';
-        const hasImage = item.image_url && item.image_url !== '';
+        const imageUrl = productImageUrl(item.image_url);
+        const hasImage = Boolean(imageUrl);
         const discountText = item.discount ? discountLabel(item.discount) : '';
         const trackInventory = isTruthyFlag(item.track_inventory);
         const isOutOfStock = isItemOutOfStock(item);
@@ -717,15 +728,15 @@
         return ''
             + '<div class="col-md-4">'
             + '  <div class="card border-0 shadow-sm rounded-4 product-detail-card" '
-            + '       data-type="product" data-id="' + item.id + '" data-name="' + item.name + '" '
+            + '       data-type="product" data-id="' + escape(item.id) + '" data-name="' + escape(item.name) + '" '
             + '       data-price="' + Number(item.sale_price || 0).toFixed(2) + '" '
-            + '       data-sku="' + (item.sku || '') + '" '
-            + '       data-barcode="' + (item.barcode || '') + '" '
+            + '       data-sku="' + escape(item.sku || '') + '" '
+            + '       data-barcode="' + escape(item.barcode || '') + '" '
             + '       data-stock="' + stock + '" '
             + '       data-track-inventory="' + (trackInventory ? '1' : '0') + '" '
-            + '       data-image="' + (item.image_url || '') + '" '
+            + '       data-image="' + escape(imageUrl) + '" '
             + '       data-discount="' + encodePayload(item.discount || null) + '" '
-            + '       data-tax-percentage="' + (item.tax_percentage || 0) + '" '
+            + '       data-tax-percentage="' + escape(item.tax_percentage || 0) + '" '
             + '       data-service="' + encodePayload(item.service || null) + '">'
             + '    <div class="card-body p-3">'
             + '      <div class="d-flex align-items-center gap-3 mb-3">'
@@ -733,25 +744,25 @@
             + '          <div class="avatar-initial rounded-3 bg-label-primary product-image-container">'
             + '            <i class="ti tabler-package fs-3 product-default-icon"></i>'
             + '            ' + (hasImage
-                ? '<img src="' + item.image_url + '" alt="' + item.name + '" class="rounded-3 w-100 h-100 object-fit-cover product-image" />'
+                ? '<img src="' + escape(imageUrl) + '" alt="' + escape(item.name) + '" class="rounded-3 w-100 h-100 object-fit-cover product-image" />'
                 : '')
             + '          </div>'
             + '        </div>'
             + '        <div class="flex-grow-1 min-w-0">'
-            + '          <h6 class="fw-bold text-dark mb-1 text-truncate">' + item.name + '</h6>'
+            + '          <h6 class="fw-bold text-dark mb-1 text-truncate">' + escape(item.name) + '</h6>'
             + '          <div class="d-flex gap-1 flex-wrap">'
-            + '            <small class="badge bg-label-secondary px-2 rounded-pill fs-tiny">SKU: ' + sku + '</small>'
-            + '            <small class="badge bg-label-info px-2 rounded-pill fs-tiny">BC: ' + barcode + '</small>'
+            + '            <small class="badge bg-label-secondary px-2 rounded-pill fs-tiny">SKU: ' + escape(sku) + '</small>'
+            + '            <small class="badge bg-label-info px-2 rounded-pill fs-tiny">BC: ' + escape(barcode) + '</small>'
             + '          </div>'
             + '        </div>'
             + '      </div>'
             + '      <div class="bg-light p-2 rounded-3 mb-3 border-start border-primary border-3">'
             + '        <div class="d-flex justify-content-between align-items-center">'
             + '          <span class="text-muted fw-semibold small">Unit Price</span>'
-            + '          <h5 class="fw-bold text-primary mb-0">' + price + '</h5>'
+            + '          <h5 class="fw-bold text-primary mb-0">' + escape(price) + '</h5>'
             + '        </div>'
             + '      </div>'
-            + '      ' + (discountText ? '<div class="product-discount-banner mb-2"><small class="text-success"><i class="ti tabler-discount-2"></i> ' + discountText + '</small></div>' : '')
+            + '      ' + (discountText ? '<div class="product-discount-banner mb-2"><small class="text-success"><i class="ti tabler-discount-2"></i> ' + escape(discountText) + '</small></div>' : '')
             + '      <div class="d-flex gap-2 mb-3">'
             + '        <div class="flex-grow-1 bg-label-primary bg-opacity-10 p-2 rounded-3 border border-primary border-opacity-10 text-center">'
             + '          <small class="text-muted d-block small fw-semibold text-uppercase" style="font-size: 0.55rem;">Available</small>'
@@ -778,7 +789,8 @@
         const stock = parseInt(item.current_stock, 10) || 0;
         const sku = item.sku || '---';
         const barcode = item.barcode || '---';
-        const hasImage = item.image_url && item.image_url !== '';
+        const imageUrl = productImageUrl(item.image_url);
+        const hasImage = Boolean(imageUrl);
         const discountText = item.discount ? discountLabel(item.discount) : '';
         const trackInventory = isTruthyFlag(item.track_inventory);
         const inCartQty = inCartQuantity(productId);
@@ -793,14 +805,14 @@
             + '       data-barcode="' + escape(item.barcode || '') + '"'
             + '       data-stock="' + stock + '"'
             + '       data-track-inventory="' + (trackInventory ? '1' : '0') + '"'
-            + '       data-image="' + escape(item.image_url || '') + '"'
+            + '       data-image="' + escape(imageUrl) + '"'
             + '       data-discount="' + encodePayload(item.discount || null) + '"'
-            + '       data-tax-percentage="' + (item.tax_percentage || 0) + '"'
+            + '       data-tax-percentage="' + escape(item.tax_percentage || 0) + '"'
             + '       data-service="' + encodePayload(item.service || null) + '">'
             + '    <div class="pos-product-head">'
             + '      <div class="pos-product-image product-image-container">'
             + '        <i class="ti tabler-photo product-default-icon' + (hasImage ? ' d-none' : '') + '"></i>'
-            + '        ' + (hasImage ? '<img src="' + escape(item.image_url) + '" alt="' + escape(item.name || 'Product') + '" class="product-image" />' : '')
+            + '        ' + (hasImage ? '<img src="' + escape(imageUrl) + '" alt="' + escape(item.name || 'Product') + '" class="product-image" />' : '')
             + '      </div>'
             + '      <div class="pos-product-title-wrap">'
             + '        <h5 class="pos-product-title">' + escape(item.name || 'Product') + '</h5>'
@@ -812,7 +824,7 @@
             + '    </div>'
             + '    <div class="pos-product-price-row">'
             + '      <span>Unit Price</span>'
-            + '      <strong>' + price + '</strong>'
+            + '      <strong>' + escape(price) + '</strong>'
             + '    </div>'
             + '    <div class="pos-product-stats">'
             + '      <div class="pos-product-stat pos-product-stat-cart">'
@@ -1725,7 +1737,7 @@
                 + '<span class="order-discount-name">' + escape(row.name || row.type) + '</span>'
                 + '<span class="order-discount-label">' + escape(row.label) + '</span>'
                 + '</div>'
-                + '<strong>' + (row.amount > 0 ? '-' + formatMoney(row.amount) : 'Ready') + '</strong>'
+                + '<strong>' + (row.amount > 0 ? '-' + escape(formatMoney(row.amount)) : 'Ready') + '</strong>'
                 + '</div>';
         }).join(''));
     }
@@ -2018,7 +2030,7 @@
                 const discountAmount = itemDiscountAmount(item);
                 const netLineTotal = roundMoney(Math.max(lineTotal - discountAmount, 0));
                 $tbody.append(
-                    '<tr data-product-id="' + item.id + '">'
+                    '<tr data-product-id="' + escape(item.id) + '">'
                     + '<td class="p-0 text-center" style="width:40px;">'
                     + '<button type="button" class="btn btn-link text-danger p-0 border-0 btn-remove-cart-item">'
                     + '<i class="icon-base ti tabler-trash"></i></button></td>'
@@ -2027,7 +2039,7 @@
                     + '<div class="col-5"><span class="fw-bold text-secondary small">' + escape(item.name) + '</span></div>'
                     + '<div class="col-4 text-center d-flex align-items-center justify-content-center">'
                     + '<button type="button" class="btn btn-sm p-0 border-0 text-secondary fw-light cart-qty-minus">—</button>'
-                    + '<span class="mx-2 fw-bold text-dark small qty-value">' + item.qty + '</span>'
+                    + '<span class="mx-2 fw-bold text-dark small qty-value">' + escape(item.qty) + '</span>'
                     + '<button type="button" class="btn btn-sm p-0 border-0 text-secondary fw-light cart-qty-plus">+</button>'
                     + '</div>'
                     + '<div class="col-3 text-end"><span class="fw-bold text-primary small item-price">' + formatMoney(netLineTotal) + '</span></div>'
@@ -2045,7 +2057,7 @@
         const sign = isDiscount ? '-' : (prefix || '+');
         return '<div class="summary-breakdown-row">'
             + '<span class="breakdown-label">' + escape(label) + '</span>'
-            + '<span class="breakdown-value ' + (isDiscount ? 'text-success' : '') + '">' + sign + formatMoney(amount) + '</span>'
+            + '<span class="breakdown-value ' + (isDiscount ? 'text-success' : '') + '">' + sign + escape(formatMoney(amount)) + '</span>'
             + '</div>';
     }
 
@@ -2285,7 +2297,7 @@
                 + '<div class="payment-item-row">'
                 + '<div>'
                 + '<div class="payment-item-name">' + escape(item.name) + '</div>'
-                + '<div class="payment-item-meta">' + item.qty + ' x ' + formatMoney(item.price) + '</div>'
+                + '<div class="payment-item-meta">' + escape(item.qty) + ' x ' + formatMoney(item.price) + '</div>'
                 + '</div>'
                 + '<div class="text-end">'
                 + '<div class="fw-bold text-primary">' + formatMoney(netLineTotal) + '</div>'
@@ -2572,7 +2584,9 @@
     }
 
     function escape(value) {
-        return $('<div>').text(value ?? '').html();
+        return String(value ?? '').replace(/[&<>"']/g, function (character) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character];
+        });
     }
 
     function notifyOrder(type, message) {

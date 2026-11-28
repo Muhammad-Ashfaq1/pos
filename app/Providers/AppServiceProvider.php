@@ -60,6 +60,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \Illuminate\Support\Facades\Event::listen(\Stancl\Tenancy\Events\TenancyInitialized::class, \Stancl\Tenancy\Listeners\BootstrapTenancy::class);
+        \Illuminate\Support\Facades\Event::listen(\Stancl\Tenancy\Events\TenancyEnded::class, \Stancl\Tenancy\Listeners\RevertToCentralContext::class);
+        \Laravel\Sanctum\Sanctum::usePersonalAccessTokenModel(\App\Models\PortalAccessToken::class);
+        \Illuminate\Support\Facades\Auth::provider('portal-identity', fn ($app, $config) =>
+            new \App\Support\PortalIdentityProvider($app['hash'], $config['model']));
+
         Gate::before(function (User $user): ?bool {
             return $user->isSuperAdmin() ? true : null;
         });

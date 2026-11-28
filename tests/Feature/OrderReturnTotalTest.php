@@ -35,6 +35,7 @@ class OrderReturnTotalTest extends TestCase
             'settings' => ['return_days_after_purchase' => 30],
         ]);
 
+        app(TenantContext::class)->initialize($tenant);
         return $tenant;
     }
 

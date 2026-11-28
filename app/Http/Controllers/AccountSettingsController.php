@@ -20,6 +20,14 @@ class AccountSettingsController extends Controller
         return view('account-settings.index', $this->viewData($request, 'profile'));
     }
 
+    public function avatar(Request $request): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        $path = AccountSettings::ownedAvatar($this->account($request));
+        $disk = \Illuminate\Support\Facades\Storage::disk('account-media');
+        abort_unless($path && $disk->exists($path), 404);
+        return $disk->response($path, null, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+    }
+
     public function password(Request $request): View
     {
         return view('account-settings.index', $this->viewData($request, 'password'));
@@ -33,7 +41,7 @@ class AccountSettingsController extends Controller
             'first_name' => ['required', 'string', 'max:75'],
             'last_name' => ['required', 'string', 'max:75'],
             'phone' => ['nullable', 'string', 'max:30'],
-            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:2048'],
+            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:2048', 'dimensions:max_width=4096,max_height=4096'],
         ]);
 
         $account->fill([

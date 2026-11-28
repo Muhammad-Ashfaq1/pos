@@ -72,7 +72,7 @@ class Image extends Model
 
         $disk = $this->disk ?: 'public';
 
-        if (! Storage::disk($disk)->exists($this->path)) {
+        if ($disk !== 'public' || $this->imageable_type !== (new Product)->getMorphClass() || ! Storage::disk($disk)->exists($this->path)) {
             return null;
         }
 

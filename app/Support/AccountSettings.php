@@ -30,50 +30,36 @@ final class AccountSettings
 
     public static function avatarUrl(?object $account): ?string
     {
-        $path = $account->avatar ?? null;
+        return $account && self::ownedAvatar($account) ? route('account.avatar') : null;
+    }
 
-        if (! is_string($path) || $path === '') {
-            return null;
-        }
+    private static function folder(object $account): string
+    {
+        return 'avatars/'.($account instanceof \App\Models\Customer ? 'customers' : 'users').'/'.$account->getKey();
+    }
 
-        // Use asset() so the URL follows the current app host/path (not only APP_URL).
-        $url = asset('storage/'.$path);
-
-        try {
-            if (Storage::disk('public')->exists($path)) {
-                $url .= '?v='.Storage::disk('public')->lastModified($path);
-            }
-        } catch (\Throwable) {
-            // Ignore filesystem errors; still return the base URL.
-        }
-
-        return $url;
+    public static function ownedAvatar(object $account): ?string
+    {
+        $path = (string) $account->avatar;
+        return dirname($path) === self::folder($account)
+            && preg_match('/\A[a-zA-Z0-9_-]+\.(?:jpe?g|png|gif|webp)\z/i', basename($path)) ? $path : null;
     }
 
     public static function storeAvatar(object $account, UploadedFile $file): string
     {
-        self::deleteAvatarFile($account->avatar ?? null);
-
-        $folder = $account instanceof \App\Models\Customer
-            ? 'avatars/customers'
-            : 'avatars/users';
-
-        $path = $file->store($folder.'/'.$account->getKey(), 'public');
-
-        $account->forceFill(['avatar' => $path])->save();
-
+        $old = self::ownedAvatar($account);
+        $disk = Storage::disk('account-media');
+        $path = $file->store(self::folder($account), 'account-media');
+        try {
+            $account->forceFill(['avatar' => $path])->saveOrFail();
+        } catch (\Throwable $exception) {
+            $disk->delete($path);
+            throw $exception;
+        }
+        if ($old && $old !== $path) {
+            \Illuminate\Support\Facades\DB::afterCommit(fn () => $disk->delete($old));
+        }
         return $path;
-    }
-
-    private static function deleteAvatarFile(mixed $path): void
-    {
-        if (! is_string($path) || $path === '') {
-            return;
-        }
-
-        if (Storage::disk('public')->exists($path)) {
-            Storage::disk('public')->delete($path);
-        }
     }
 
     /**

@@ -19,12 +19,12 @@ class InitializeTenancyFromAuthenticatedUser
         $user = $request->user();
 
         if (! $user || empty($user->tenant_id)) {
-            return $next($request);
+            abort(403);
         }
 
         $tenant = $this->tenantContext->fromUser($user);
 
-        if (! $tenant) {
+        if (! $tenant || ! $tenant->isAccessible() || ! $user->is_active) {
             auth()->logout();
 
             $request->session()->invalidate();

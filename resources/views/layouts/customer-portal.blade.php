@@ -132,7 +132,8 @@
         <script src="https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js"></script>
         <script>
             window.customerApiConfig = {
-                baseUrl: @json(url('/api/v1/customer')),
+                sessionOnly: @json(session()->has('support_session_id')),
+                baseUrl: @json(session()->has('support_session_id') ? url('/portal/preview') : url('/api/v1/customer')),
                 tokenUrl: @json(route('customer.api-token')),
                 routes: {
                     orderShow: @json(url('/portal/orders/__ID__')),

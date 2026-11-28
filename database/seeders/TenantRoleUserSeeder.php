@@ -23,10 +23,11 @@ class TenantRoleUserSeeder extends Seeder
 
     public function run(): void
     {
+        DemoEnvironment::check();
         app(PermissionSyncService::class)->sync(syncTenantAdmins: false);
 
         $emailDomain = trim((string) env('SEED_EMAIL_DOMAIN', 'obtainsolutions.com'), '@');
-        $password = (string) env('TENANT_DEMO_PASSWORD', 'password');
+        $password = DemoEnvironment::password();
 
         Tenant::query()
             ->whereNotIn('owner_email', self::EXCLUDED_EMAILS)

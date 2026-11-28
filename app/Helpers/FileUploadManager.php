@@ -13,16 +13,12 @@ class FileUploadManager
     {
         $file_path = $file_path ?? 'images/'.(auth()->id ?? '').'/';
         $original_filename = $file->getClientOriginalName();
-        $original_filename_arr = explode('.', $original_filename);
-        $filename = $original_filename_arr[0];
-        $file_ext = strtolower(end($original_filename_arr));
-        $file_path_name = time().'_'.Str::slug(pathinfo($original_filename, PATHINFO_FILENAME)).'.'.$file_ext;
-
-        // Use Storage::put to store the file on specified disk
-        if (Storage::disk($disk)->put($file_path.$file_path_name, file_get_contents($file))) {
-            $relative_path = $file_path.$file_path_name;
-        } else {
-            $relative_path = null;
+        $filename = pathinfo($original_filename, PATHINFO_FILENAME);
+        $file_ext = $file->guessExtension();
+        $file_path_name = (string) Str::uuid().'.'.$file_ext;
+        $relative_path = $file->storeAs(trim($file_path, '/'), $file_path_name, $disk);
+        if (! $relative_path) {
+            throw new \RuntimeException('Upload could not be saved.');
         }
 
         return [

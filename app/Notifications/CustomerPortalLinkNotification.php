@@ -29,6 +29,12 @@ class CustomerPortalLinkNotification extends Notification implements ShouldQueue
         return ['mail'];
     }
 
+    public function shouldSend($notifiable, string $channel): bool
+    {
+        return $notifiable->portal_enabled && $notifiable->tenant()->first()?->isAccessible()
+            && (int) tenant()?->getKey() === (int) $notifiable->tenant_id;
+    }
+
     public function toMail(object $notifiable): MailMessage
     {
         $message = (new MailMessage)

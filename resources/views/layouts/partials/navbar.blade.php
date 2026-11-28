@@ -31,9 +31,9 @@
                         <span class="small fw-medium text-warning d-none d-sm-inline">
                             Impersonating as <strong>{{ $user?->name }}</strong>
                         </span>
-                        <a href="{{ route('admin.impersonate.stop') }}" class="btn btn-warning btn-sm py-0 px-2">
+                        <form method="POST" action="{{ route('admin.impersonate.stop') }}">@csrf<button type="submit" class="btn btn-warning btn-sm py-0 px-2">
                             <i class="icon-base ti tabler-x icon-xs me-1" aria-hidden="true"></i>Stop
-                        </a>
+                        </button></form>
                     </div>
                 </li>
             @endif
@@ -57,6 +57,9 @@
                     </div>
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end pos-navbar-dropdown">
+                    @if (!session()->has('support_session_id') && ($user?->isSuperAdmin() || $user?->role === \App\Models\User::TENANT_ADMIN))
+                        <li><a class="dropdown-item" href="{{ route('support.index') }}">Support access</a></li>
+                    @endif
                     <li>
                         <div class="pos-navbar-dropdown-head">
                             <div class="avatar avatar-online pos-navbar-avatar pos-navbar-avatar--lg">

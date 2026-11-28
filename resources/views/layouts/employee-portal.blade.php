@@ -813,10 +813,10 @@
                                 <span class="impersonation-banner-text">
                                     Impersonating as <strong>{{ auth()->user()?->name }}</strong>
                                 </span>
-                                <a href="{{ route('admin.impersonate.stop') }}" class="impersonation-banner-stop">
+                                <form method="POST" action="{{ route('admin.impersonate.stop') }}">@csrf<button type="submit" class="impersonation-banner-stop">
                                     <i class="ti tabler-x"></i>
                                     <span>Stop</span>
-                                </a>
+                                </button></form>
                             </div>
                         @endif
                         @can('reports.view')

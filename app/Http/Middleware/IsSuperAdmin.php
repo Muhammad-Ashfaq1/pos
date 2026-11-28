@@ -16,10 +16,7 @@ class IsSuperAdmin
             abort(401);
         }
 
-        if (
-            ($user->role ?? null) !== 'super_admin'
-            && ! (method_exists($user, 'hasRole') && $user->hasRole('super_admin'))
-        ) {
+        if (! $user->isSuperAdmin()) {
             abort(403, 'Unauthorized');
         }
 

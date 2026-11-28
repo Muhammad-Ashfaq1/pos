@@ -96,6 +96,8 @@ class ReportsTest extends TestCase
     public function test_export_returns_an_xlsx_download(): void
     {
         [$tenant, $user] = $this->createTenantUserWithReports();
+        Permission::findOrCreate('reports.export', 'web');
+        PermissionTeamScope::for($tenant->id, fn () => $user->givePermissionTo('reports.export'));
         $this->makeOrder($tenant, 'ORD-1', 100, Carbon::now(), Order::STATUS_PAID);
 
         $response = $this->actingAs($user)->get(route('tenant.reports.export', 'sales').'?period=year');

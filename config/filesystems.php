@@ -30,6 +30,13 @@ return [
 
     'disks' => [
 
+        'account-media' => [
+            'driver' => 'local',
+            'root' => storage_path('app/account-media'),
+            'visibility' => 'private',
+            'throw' => true,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

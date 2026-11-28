@@ -21,7 +21,7 @@ class CustomerPortalService
 
     public function findTenantBySlug(string $slug): ?Tenant
     {
-        return Tenant::query()->where('slug', $slug)->first();
+        return Tenant::query()->where('slug', $slug)->where('status', 'approved')->first();
     }
 
     /**
@@ -84,28 +84,29 @@ class CustomerPortalService
     private function credentialsMatch(?Customer $customer, string $password): bool
     {
         return $customer !== null
+            && $customer->tenant?->isAccessible()
             && $customer->hasPortalAccess()
             && Hash::check($password, $customer->password);
     }
 
     /**
      * Public self-registration. Creates a new portal-enabled customer for the
-     * shop, or claims an existing record that has no portal login yet.
+     * shop. Existing customers require an invitation or password recovery.
      */
     public function register(Tenant $tenant, array $data): Customer
     {
         $existing = $this->findCustomerForLogin($tenant, $data['email']);
 
-        if ($existing && $existing->hasPortalAccess()) {
+        if ($existing) {
             throw ValidationException::withMessages([
                 'email' => 'An account with this email already exists at this shop. Please sign in instead.',
             ]);
         }
 
-        $customer = $existing ?? new Customer;
+        $customer = new Customer;
         $customer->forceFill([
             'tenant_id' => $tenant->getKey(),
-            'customer_type' => $existing->customer_type ?? Customer::TYPE_REGISTERED,
+            'customer_type' => Customer::TYPE_REGISTERED,
             'name' => $data['name'],
             'email' => $data['email'],
             'phone' => $data['phone'] ?? $customer->phone,

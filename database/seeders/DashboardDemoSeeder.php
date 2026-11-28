@@ -33,6 +33,7 @@ class DashboardDemoSeeder extends Seeder
 
     public function run(): void
     {
+        DemoEnvironment::check();
         $orders = app(OrderRepositoryInterface::class);
 
         Tenant::query()

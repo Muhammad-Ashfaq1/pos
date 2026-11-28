@@ -132,12 +132,6 @@ class OrderController extends Controller
                 'message' => $e->getMessage(),
                 'errors' => $e->errors(),
             ], 422);
-        } catch (\Throwable $e) {
-            logger()->error('Order save error: '.$e->getMessage(), ['exception' => $e]);
-
-            return response()->json([
-                'message' => 'An error occurred while saving the order: '.$e->getMessage(),
-            ], 500);
         }
     }
 
@@ -215,12 +209,6 @@ class OrderController extends Controller
         ]);
 
         $email = $data['email'];
-        $customer = $order->customer;
-
-        if ($customer && blank($customer->email)) {
-            $customer->update(['email' => $email]);
-        }
-
         $details = $this->orderRepository->details($order);
         $tenant = $order->tenant;
         $vehicleRequired = $tenant?->isVehicleRequired() ?? true;

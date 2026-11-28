@@ -88,54 +88,11 @@ class TenantController extends Controller
         );
     }
 
-    public function impersonate(Tenant $tenant): RedirectResponse
+    public function impersonate(\Illuminate\Http\Request $request, Tenant $tenant, \App\Services\SupportAccess $access): RedirectResponse
     {
         $this->authorize('impersonate', $tenant);
-
-        $admin = auth()->user();
-        $tenant->loadMissing('adminUser');
-        $shop = $tenant->adminUser;
-
-        if (! $shop) {
-            return back()->with('error', 'Shop admin not found.');
-        }
-
-        if (! $tenant->isAccessible()) {
-            return back()->with('error', $tenant->status->loginBlockedMessage());
-        }
-
-        session([
-            'impersonator_id' => $admin->id,
-            'impersonator_return_url' => route('admin.shops.index'),
-        ]);
-
-        auth()->login($shop);
-
-        return redirect()->route('tenant.dashboard');
+        return $access->start($request, $tenant->adminUser()->firstOrFail());
     }
 
-    public function stopImpersonate(): RedirectResponse
-    {
-        $adminId = session('impersonator_id');
-        $returnUrl = session('impersonator_return_url');
-        $wasCustomer = (bool) session('impersonating_customer');
 
-        if ($wasCustomer) {
-            Auth::guard('customer')->logout();
-            session()->forget(['impersonator_id', 'impersonator_return_url', 'impersonating_customer', 'customer_api_token']);
-
-            if ($adminId && ! Auth::guard('web')->check()) {
-                Auth::guard('web')->loginUsingId($adminId);
-            }
-
-            return redirect($returnUrl ?: route('tenant.ecommerce.customers.index'));
-        }
-
-        if ($adminId) {
-            Auth::guard('web')->loginUsingId($adminId);
-            session()->forget(['impersonator_id', 'impersonator_return_url']);
-        }
-
-        return redirect($returnUrl ?: route('admin.shops.index'));
-    }
 }

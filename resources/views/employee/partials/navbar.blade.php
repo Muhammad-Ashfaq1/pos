@@ -34,9 +34,9 @@
                         <span class="small fw-medium text-warning d-none d-md-inline">
                             Impersonating as <strong>{{ $user?->name }}</strong>
                         </span>
-                        <a href="{{ route('admin.impersonate.stop') }}" class="btn btn-warning btn-sm py-0 px-2">
+                        <form method="POST" action="{{ route('admin.impersonate.stop') }}">@csrf<button type="submit" class="btn btn-warning btn-sm py-0 px-2">
                             <i class="icon-base ti tabler-x icon-xs me-1"></i>Stop
-                        </a>
+                        </button></form>
                     </div>
                 </li>
             @endif
@@ -77,10 +77,10 @@
                     <li><hr class="dropdown-divider"></li>
                     @if(session()->has('impersonator_id'))
                         <li>
-                            <a href="{{ route('admin.impersonate.stop') }}" class="dropdown-item text-warning">
+                            <form method="POST" action="{{ route('admin.impersonate.stop') }}">@csrf<button type="submit" class="dropdown-item text-warning">
                                 <i class="icon-base ti tabler-user-x me-2"></i>
                                 Stop Impersonation
-                            </a>
+                            </button></form>
                         </li>
                         <li><hr class="dropdown-divider"></li>
                     @endif

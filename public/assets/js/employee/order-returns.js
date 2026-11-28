@@ -47,9 +47,10 @@ $(function () {
         return symbol + parseFloat(amount || 0).toFixed(2);
     }
 
-    function escape(text) {
-        if (text === null || text === undefined) return '';
-        return $('<div>').text(text).html();
+    function escape(value) {
+        return String(value ?? '').replace(/[&<>"']/g, function (character) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character];
+        });
     }
 
     // ── Tabs ──────────────────────────────────────────────────────────────
@@ -230,14 +231,14 @@ $(function () {
                 '  </div>' +
                 '  <div class="employee-return-meta">' +
                 vehicleLine +
-                metaRow('tabler-cash', 'Total', order.total_amount_label) +
+                metaRow('tabler-cash', 'Total', escape(order.total_amount_label)) +
                 metaRow('tabler-calendar', 'Paid', escape(order.paid_at_label)) +
                 metaRow('tabler-clock', 'Time Since', escape(order.time_since_payment_label || order.days_since_payment + ' days')) +
                 '  </div>' +
                 '  <div class="employee-return-card-footer">' +
                 '    <div class="employee-return-refundable">' +
                 '      <span class="employee-return-refundable-label">Refundable</span>' +
-                '      <span class="employee-return-refundable-value">' + order.refundable_amount_label + '</span>' +
+                '      <span class="employee-return-refundable-value">' + escape(order.refundable_amount_label) + '</span>' +
                 '    </div>' +
                 '    <button type="button" class="btn btn-danger employee-return-action return-order-btn" ' + (eligible ? '' : 'disabled') +
                 '      data-order-id="' + escape(order.id) + '"' +
@@ -246,10 +247,10 @@ $(function () {
                 '      data-total-amount="' + escape(order.total_amount_label) + '"' +
                 '      data-refundable-amount="' + escape(order.refundable_amount_label) + '"' +
                 '      data-time-since-payment="' + escape(order.time_since_payment_label || order.days_since_payment + ' days') + '"' +
-                "      data-items='" + JSON.stringify(order.items || []).replace(/'/g, '&#39;') + "'" +
-                '      data-service-fee-amount="' + (order.service_fee_amount || 0) + '"' +
-                '      data-discount-amount="' + (order.discount_amount || 0) + '"' +
-                '      data-total-items="' + (order.total_items || 0) + '">' +
+                "      data-items='" + escape(JSON.stringify(order.items || [])) + "'" +
+                '      data-service-fee-amount="' + escape(order.service_fee_amount || 0) + '"' +
+                '      data-discount-amount="' + escape(order.discount_amount || 0) + '"' +
+                '      data-total-items="' + escape(order.total_items || 0) + '">' +
                 '      <i class="ti tabler-rotate-2"></i><span>Return</span>' +
                 '    </button>' +
                 '  </div>' +
@@ -282,15 +283,15 @@ $(function () {
                 '  </div>' +
                 '  <div class="employee-return-meta">' +
                 vehicleLine +
-                metaRow('tabler-cash', 'Total', order.total_amount_label) +
+                metaRow('tabler-cash', 'Total', escape(order.total_amount_label)) +
                 metaRow('tabler-wallet', 'Method', escape(order.refund_method_label)) +
                 metaRow('tabler-calendar', 'Refunded', escape(order.refunded_at_label)) +
-                metaRow('tabler-box', 'Items', order.items_count) +
+                metaRow('tabler-box', 'Items', escape(order.items_count)) +
                 '  </div>' +
                 '  <div class="employee-return-card-footer">' +
                 '    <div class="employee-return-refundable refunded">' +
                 '      <span class="employee-return-refundable-label">Refunded</span>' +
-                '      <span class="employee-return-refundable-value">' + order.refund_amount_label + '</span>' +
+                '      <span class="employee-return-refundable-value">' + escape(order.refund_amount_label) + '</span>' +
                 '    </div>' +
                 '  </div>' +
                 '</article>';
@@ -363,19 +364,19 @@ $(function () {
             const exhausted = availableQty <= 0;
 
             const row = '' +
-                '<div class="employee-return-item ' + (exhausted ? 'is-exhausted' : '') + '" data-item-id="' + item.id + '" data-unit-price="' + item.unit_price + '">' +
+                '<div class="employee-return-item ' + (exhausted ? 'is-exhausted' : '') + '" data-item-id="' + escape(item.id) + '" data-unit-price="' + escape(item.unit_price) + '">' +
                 '  <div class="employee-return-item-info">' +
                 '    <div class="employee-return-item-name">' + escape(item.product_name) + '</div>' +
                 '    <div class="employee-return-item-meta">' +
                 '      <span>' + escape(item.sku || 'N/A') + '</span>' +
-                '      <span>' + item.unit_price_label + ' each</span>' +
-                '      <span>Qty ' + item.quantity + (returnedQty ? ' · ' + returnedQty + ' returned' : '') + '</span>' +
-                '      <span class="employee-return-item-avail">' + availableQty + ' available</span>' +
+                '      <span>' + escape(item.unit_price_label) + ' each</span>' +
+                '      <span>Qty ' + escape(item.quantity) + (returnedQty ? ' · ' + escape(returnedQty) + ' returned' : '') + '</span>' +
+                '      <span class="employee-return-item-avail">' + escape(availableQty) + ' available</span>' +
                 '    </div>' +
                 '  </div>' +
                 '  <div class="employee-return-stepper" ' + (exhausted ? 'data-disabled="1"' : '') + '>' +
                 '    <button type="button" class="employee-return-step" data-step="-1" ' + (exhausted ? 'disabled' : '') + '><i class="ti tabler-minus"></i></button>' +
-                '    <input type="number" class="employee-return-qty" min="0" max="' + availableQty + '" value="0" data-max-qty="' + availableQty + '" data-item-id="' + item.id + '" ' + (exhausted ? 'disabled' : '') + '>' +
+                '    <input type="number" class="employee-return-qty" min="0" max="' + escape(availableQty) + '" value="0" data-max-qty="' + escape(availableQty) + '" data-item-id="' + escape(item.id) + '" ' + (exhausted ? 'disabled' : '') + '>' +
                 '    <button type="button" class="employee-return-step" data-step="1" ' + (exhausted ? 'disabled' : '') + '><i class="ti tabler-plus"></i></button>' +
                 '  </div>' +
                 '</div>';

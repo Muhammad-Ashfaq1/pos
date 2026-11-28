@@ -78,7 +78,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function isSuperAdmin(): bool
     {
-        return $this->role === self::SUPER_ADMIN || $this->hasRole(self::SUPER_ADMIN);
+        return $this->tenant_id === null && $this->role === self::SUPER_ADMIN;
     }
 
     public function isTenantAdmin(): bool

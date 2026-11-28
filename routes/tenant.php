@@ -36,7 +36,7 @@ Route::middleware(['auth', 'verified', 'active.user', 'tenant.init', 'tenant.app
             ->controller(ReportController::class)
             ->group(function () {
                 Route::get('/{report}/data', 'data')->name('data');
-                Route::get('/{report}/export', 'export')->name('export');
+                Route::get('/{report}/export', 'export')->middleware(['permission:reports.export', 'audit.privileged'])->name('export');
                 Route::get('/{report}', 'index')->name('index');
             });
 
@@ -122,11 +122,11 @@ Route::middleware(['auth', 'verified', 'active.user', 'tenant.init', 'tenant.app
                     ->whereNumber('order')
                     ->name('pdf');
                 Route::post('/{order}/share', [OrderController::class, 'share'])
-                    ->middleware('permission:orders.view')
+                    ->middleware(['permission:orders.share', 'audit.privileged'])
                     ->whereNumber('order')
                     ->name('share');
                 Route::post('/{order}/return', [OrderController::class, 'processReturn'])
-                    ->middleware('permission:refunds.manage|orders.create|pos.bill')
+                    ->middleware(['permission:refunds.manage', 'audit.privileged'])
                     ->whereNumber('order')
                     ->name('return');
             });
@@ -350,9 +350,12 @@ Route::middleware(['auth', 'verified', 'active.user', 'tenant.init', 'tenant.app
                         Route::post('/{customer}/invite-portal', 'invitePortal')
                             ->middleware('permission:customer.update|customers.manage')
                             ->name('invite-portal');
-                        Route::get('/{customer}/impersonate-portal', 'impersonatePortal')
+                        Route::get('/{customer}/impersonate-portal', fn () => view('support.confirm'))
                             ->middleware('permission:customer.update|customers.manage')
                             ->name('impersonate-portal');
+                        Route::post('/{customer}/impersonate-portal', 'impersonatePortal')
+                            ->middleware('permission:customer.update|customers.manage')
+                            ->middleware('throttle:5,1')->name('impersonate-portal.start');
                         Route::post('/{customer}/adjust-credit', 'adjustCredit')
                             ->middleware('permission:customer.update|customers.manage')
                             ->name('adjust-credit');
@@ -435,15 +438,16 @@ Route::middleware(['auth', 'verified', 'active.user', 'tenant.init', 'tenant.app
                 Route::prefix('roles-permissions')
                     ->name('roles-permissions.')
                     ->controller(RolesPermissionsController::class)
-                    ->middleware('permission:roles.manage|settings.manage')
+                    ->middleware('permission:roles.manage')
                     ->group(function () {
                         Route::get('/', 'index')->name('index');
                         Route::post('/role-permissions', 'rolePermissions')->name('role-permissions');
-                        Route::post('/roles/save', 'saveRole')->name('roles.save');
-                        Route::delete('/roles/{role}', 'deleteRole')->name('roles.destroy');
-                        Route::post('/permissions/sync', 'syncPermissions')->name('permissions.sync');
+                        Route::post('/roles/save', 'saveRole')->middleware('audit.privileged')->name('roles.save');
+                        Route::delete('/roles/{role}', 'deleteRole')->middleware('audit.privileged')->name('roles.destroy');
+                        Route::post('/permissions/sync', 'syncPermissions')->middleware('audit.privileged')->name('permissions.sync');
                         Route::get('/staff', 'staffListing')->name('staff.listing');
-                        Route::get('/staff/{user}/impersonate', 'impersonateStaff')->name('staff.impersonate');
+                        Route::get('/staff/{user}/impersonate', fn () => view('support.confirm'))->name('staff.impersonate');
+                        Route::post('/staff/{user}/impersonate', 'impersonateStaff')->middleware('throttle:5,1')->name('staff.impersonate.start');
                     });
             });
 

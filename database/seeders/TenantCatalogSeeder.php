@@ -208,6 +208,7 @@ class TenantCatalogSeeder extends Seeder
 
     public function run(): void
     {
+        DemoEnvironment::check();
         Tenant::query()
             ->whereNotIn('owner_email', self::EXCLUDED_EMAILS)
             ->orderBy('id')

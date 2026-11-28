@@ -1,9 +1,16 @@
 <?php
 
-use App\Http\Controllers\MailTestController;
 use App\Http\Controllers\Public\DemoRequestController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+
+Route::middleware(['auth:web', 'verified', 'active.user'])->controller(\App\Http\Controllers\SupportController::class)
+    ->prefix('support')->name('support.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/{id}/approve', 'approve')->middleware('throttle:5,1')->name('approve');
+        Route::post('/{id}/activate', 'activate')->middleware('throttle:5,1')->name('activate');
+        Route::post('/{id}/revoke', 'revoke')->name('revoke');
+    });
 
 // PWA manifest — served through PHP so the Content-Type is always
 // `application/manifest+json` (the web server may not map the .webmanifest
@@ -43,12 +50,3 @@ Route::get('/', function () {
 Route::post('/demo-request', [DemoRequestController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('demo.request.store');
-
-# Mail smoke tests. Examples:
-#   /test-email/noreply?to=you@example.com
-#   /test-email/info?to=you@example.com
-#   /test-email/admin?to=you@example.com
-Route::get('/test-email/{channel}', MailTestController::class)
-    ->middleware('throttle:10,1')
-    ->where('channel', 'noreply|info|admin|support')
-    ->name('mail.test');

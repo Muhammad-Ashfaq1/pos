@@ -15,9 +15,10 @@ Route::middleware(['web', 'auth', 'verified', 'active.user', 'central.user', 'su
         Route::get('/shops/{tenant}/edit', [TenantController::class, 'edit'])->name('shops.edit');
         Route::post('/shops/save', [TenantController::class, 'save'])->name('shops.save');
 
-        Route::post('/shops/{tenant}/status/{action}', [TenantController::class, 'changeStatus'])->name('shops.status.change');
+        Route::post('/shops/{tenant}/status/{action}', [TenantController::class, 'changeStatus'])->middleware('audit.privileged')->name('shops.status.change');
 
-        Route::get('/shops/impersonate/{tenant}', [TenantController::class, 'impersonate'])->name('shops.impersonate');
+        Route::get('/shops/impersonate/{tenant}', fn () => view('support.confirm'))->name('shops.impersonate');
+        Route::post('/shops/impersonate/{tenant}', [TenantController::class, 'impersonate'])->middleware('throttle:5,1')->name('shops.impersonate.start');
 
         Route::get('/plans', [PlanController::class, 'index'])->name('plans.index');
         Route::get('/plans/listing', [PlanController::class, 'listing'])->name('plans.listing');
@@ -29,9 +30,5 @@ Route::middleware(['web', 'auth', 'verified', 'active.user', 'central.user', 'su
         Route::delete('/demo-requests/{demoRequest}', [DemoRequestController::class, 'destroy'])->name('demo-requests.destroy');
     });
 
-Route::middleware(['web', 'auth', 'impersonating'])
-    ->prefix('admin')
-    ->name('admin.')
-    ->group(function () {
-        Route::get('/impersonate/stop', [TenantController::class, 'stopImpersonate'])->name('impersonate.stop');
-    });
+Route::post('/admin/impersonate/stop', [\App\Http\Controllers\SupportController::class, 'stop'])
+    ->middleware('auth:web')->name('admin.impersonate.stop');

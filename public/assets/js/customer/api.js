@@ -28,6 +28,7 @@
   });
 
   const ensureToken = function () {
+    if (config.sessionOnly) return Promise.resolve(null);
     if (bearerToken) {
       return Promise.resolve(bearerToken);
     }

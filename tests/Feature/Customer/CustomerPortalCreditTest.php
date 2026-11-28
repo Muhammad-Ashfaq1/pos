@@ -52,7 +52,7 @@ class CustomerPortalCreditTest extends TestCase
             'email_verified_at' => now(),
             'credit_balance' => 0,
         ], $overrides));
-        $customer->save();
+        app(TenantContext::class)->run($tenant, fn () => $customer->save());
 
         return $customer;
     }

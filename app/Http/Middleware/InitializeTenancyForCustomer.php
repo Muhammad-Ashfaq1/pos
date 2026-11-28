@@ -31,10 +31,12 @@ class InitializeTenancyForCustomer
                 : redirect()->route('login');
         }
 
+        $customer = Customer::forTenant($customer->tenant_id)->find($customer->id);
+        abort_unless($customer && $customer->portal_enabled, 403);
         $tenant = $customer->tenant()->first();
 
-        if (! $tenant) {
-            return response()->json(['message' => 'Shop account could not be found.'], 404);
+        if (! $tenant || ! $tenant->isAccessible() || ! $customer->portal_enabled) {
+            return response()->json(['message' => 'Access unavailable.'], 403);
         }
 
         $request->attributes->set('currentTenant', $tenant);

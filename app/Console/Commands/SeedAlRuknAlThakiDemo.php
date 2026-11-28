@@ -26,6 +26,7 @@ class SeedAlRuknAlThakiDemo extends Command
 
     public function handle(OrderRepositoryInterface $orders): int
     {
+        \Database\Seeders\DemoEnvironment::check();
         $tenant = Tenant::query()->where('slug', self::TENANT_SLUG)->first();
 
         if (! $tenant) {
@@ -75,7 +76,6 @@ class SeedAlRuknAlThakiDemo extends Command
         app(TenantContext::class)->end();
 
         $this->info("Al Rukn Al Thaki (tenant #{$tenant->id}): seeded {$created} orders and {$returns} returns.");
-        $this->line('Employee login: '.self::EMPLOYEE_EMAIL.' / '.(string) env('TENANT_DEMO_PASSWORD', 'password'));
 
         return self::SUCCESS;
     }

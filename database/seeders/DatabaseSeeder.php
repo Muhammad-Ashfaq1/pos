@@ -12,15 +12,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             PermissionSeeder::class,
             RolePermissionSeeder::class,
-            SuperAdminSeeder::class,
             PlanSeeder::class,
-            ApprovedShopSeeder::class,
-            TenantEmployeeSeeder::class,
-            TenantRoleUserSeeder::class,
-            TenantCatalogSeeder::class,
-            CustomerPortalDemoSeeder::class,
-            SalesDocumentsDemoSeeder::class,
-            DashboardDemoSeeder::class,
         ]);
     }
 }

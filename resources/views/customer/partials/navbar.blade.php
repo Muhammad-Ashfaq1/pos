@@ -26,10 +26,10 @@
                         <span class="impersonation-banner-text">
                             Impersonating as <strong>{{ $portalCustomer->name }}</strong>
                         </span>
-                        <a href="{{ route('admin.impersonate.stop') }}" class="impersonation-banner-stop">
+                        <form method="POST" action="{{ route('admin.impersonate.stop') }}">@csrf<button type="submit" class="impersonation-banner-stop">
                             <i class="ti tabler-x"></i>
                             <span>Stop</span>
-                        </a>
+                        </button></form>
                     </div>
                 </li>
             @endif
@@ -66,10 +66,10 @@
                     <li><hr class="dropdown-divider"></li>
                     @if ($isImpersonatingCustomer)
                         <li>
-                            <a href="{{ route('admin.impersonate.stop') }}" class="dropdown-item text-warning">
+                            <form method="POST" action="{{ route('admin.impersonate.stop') }}">@csrf<button type="submit" class="dropdown-item text-warning">
                                 <i class="icon-base ti tabler-user-off me-2"></i>
                                 Stop Impersonation
-                            </a>
+                            </button></form>
                         </li>
                     @else
                         <li>

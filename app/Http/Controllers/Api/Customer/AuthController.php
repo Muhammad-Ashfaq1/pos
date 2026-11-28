@@ -43,9 +43,7 @@ class AuthController extends Controller
         }
 
         // Scope subsequent reads (e.g. currency formatting) to this shop.
-        $this->tenantContext->initialize($tenant);
-
-        return $this->tokenResponse($customer, $data['device_name'] ?? 'portal');
+        return $this->tenantContext->run($tenant, fn () => $this->tokenResponse($customer, $data['device_name'] ?? 'portal'));
     }
 
     public function register(Request $request): JsonResponse
@@ -65,10 +63,11 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['shop' => 'Shop not found.']);
         }
 
-        $this->tenantContext->initialize($tenant);
-        $customer = $this->portal->register($tenant, $data);
+        return $this->tenantContext->run($tenant, function () use ($tenant, $data) {
+            $customer = $this->portal->register($tenant, $data);
 
-        return $this->tokenResponse($customer, $data['device_name'] ?? 'portal', 201);
+            return $this->tokenResponse($customer, $data['device_name'] ?? 'portal', 201);
+        });
     }
 
     public function forgotPassword(Request $request): JsonResponse
@@ -81,7 +80,7 @@ class AuthController extends Controller
         $tenant = $this->portal->findTenantBySlug($data['shop']);
 
         if ($tenant) {
-            $this->portal->sendResetLink($tenant, $data['email']);
+            $this->tenantContext->run($tenant, fn () => $this->portal->sendResetLink($tenant, $data['email']));
         }
 
         // Always succeed to avoid leaking which emails are registered.
@@ -105,13 +104,16 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['shop' => 'Shop not found.']);
         }
 
-        $this->tenantContext->initialize($tenant);
-        $customer = $this->portal->resetPassword($tenant, $data['email'], $data['token'], $data['password']);
+        return $this->tenantContext->run($tenant, function () use ($tenant, $data) {
+            $customer = $this->portal->resetPassword($tenant, $data['email'], $data['token'], $data['password']);
 
-        return response()->json([
-            'message' => 'Password updated successfully. You can now sign in.',
-            'data' => new CustomerResource($customer->loadMissing('tenant')),
-        ]);
+            return response()->json([
+                'message' => 'Password updated successfully. You can now sign in.',
+                'data' => new CustomerResource($customer->loadMissing('tenant')),
+            ]);
+        });
+
+
     }
 
     public function logout(Request $request): JsonResponse

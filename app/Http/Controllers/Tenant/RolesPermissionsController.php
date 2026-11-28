@@ -33,14 +33,14 @@ class RolesPermissionsController extends Controller
         'Services' => ['service.view', 'service.create', 'service.update', 'service.delete', 'services.view', 'services.manage'],
         'Inventory' => ['inventory.view', 'inventory.manage'],
         'POS' => ['pos.bill'],
-        'Orders' => ['orders.view', 'orders.create', 'returns.view'],
+        'Orders' => ['orders.view', 'orders.create', 'orders.share', 'returns.view'],
         'Discounts' => ['discount.manage', 'discount.apply_bill', 'discount.apply_item', 'discounts.manage', 'discount-group.view', 'discount-group.manage'],
         'Cards' => ['cards.view', 'cards.create', 'cards.update', 'cards.delete', 'cards.manage'],
         'Refunds' => ['returns.view', 'refunds.manage'],
         'Customers' => ['customer.view', 'customer.create', 'customer.update', 'customer.delete', 'customers.view', 'customers.manage'],
         'Vehicles' => ['vehicle.view', 'vehicle.create', 'vehicle.update', 'vehicle.delete', 'vehicles.view', 'vehicles.manage'],
         'Reminders' => ['reminders.manage'],
-        'Reports & Audit' => ['reports.view', 'audit-logs.view'],
+        'Reports & Audit' => ['reports.view', 'reports.export', 'audit-logs.view'],
         'Users' => ['users.view', 'users.create', 'users.update', 'users.delete'],
         'Roles & Staff' => ['roles.view', 'roles.manage'],
         'Settings' => ['settings.manage'],
@@ -57,7 +57,7 @@ class RolesPermissionsController extends Controller
         $tenantId = $tenant->getKey();
 
         $roles = PermissionTeamScope::for($tenantId, function () {
-            return Role::query()
+            return Role::query()->where('team_id', $this->currentTenant()->getKey())
                 ->whereNotIn('name', self::PROTECTED_ROLES)
                 ->where('guard_name', 'web')
                 ->get();
@@ -92,7 +92,7 @@ class RolesPermissionsController extends Controller
         $tenantId = $this->currentTenant()->getKey();
 
         $rolePermissions = PermissionTeamScope::for($tenantId, function () use ($validated) {
-            $role = Role::query()->findOrFail($validated['role_id']);
+            $role = Role::query()->where('team_id', $this->currentTenant()->getKey())->findOrFail($validated['role_id']);
 
             return $role->permissions->pluck('name')->toArray();
         });
@@ -128,7 +128,7 @@ class RolesPermissionsController extends Controller
 
         $role = PermissionTeamScope::for($tenantId, function () use ($validated, $name) {
             if (! empty($validated['id'])) {
-                $role = Role::query()->findOrFail($validated['id']);
+                $role = Role::query()->where('team_id', $this->currentTenant()->getKey())->findOrFail($validated['id']);
 
                 if ($this->isReservedRoleName($role->name)) {
                     abort(403, 'Cannot modify protected roles.');
@@ -153,6 +153,7 @@ class RolesPermissionsController extends Controller
 
     public function deleteRole(Role $role): JsonResponse
     {
+        abort_unless((int) $role->team_id === (int) $this->currentTenant()->getKey(), 404);
         if ($this->isReservedRoleName($role->name)) {
             return response()->json(['message' => 'Cannot delete protected roles.'], 403);
         }
@@ -189,11 +190,11 @@ class RolesPermissionsController extends Controller
         $filtered = array_intersect($validated['permissions'], $allPermissions);
 
         PermissionTeamScope::for($tenantId, function () use ($validated, $filtered) {
-            $role = Role::query()->findOrFail($validated['role_id']);
+            $role = Role::query()->where('team_id', $this->currentTenant()->getKey())->findOrFail($validated['role_id']);
 
-                if ($this->isReservedRoleName($role->name)) {
-                    abort(403, 'Cannot modify permissions of protected roles.');
-                }
+            if ($this->isReservedRoleName($role->name)) {
+                abort(403, 'Cannot modify permissions of protected roles.');
+            }
 
             foreach ($filtered as $permName) {
                 Permission::firstOrCreate(
@@ -201,6 +202,11 @@ class RolesPermissionsController extends Controller
                 );
             }
 
+            $requester = auth()->user();
+            abort_unless($requester, 403);
+            foreach ($filtered as $permission) {
+                abort_unless($requester->can($permission), 403);
+            }
             $role->syncPermissions($filtered);
         });
 
@@ -229,35 +235,9 @@ class RolesPermissionsController extends Controller
         return response()->json(['data' => $staff]);
     }
 
-    public function impersonateStaff(User $user): RedirectResponse
+    public function impersonateStaff(\Illuminate\Http\Request $request, User $user, \App\Services\SupportAccess $access): RedirectResponse
     {
-        $tenant = $this->currentTenant();
-        $currentUser = auth()->user();
-
-        if ($user->tenant_id !== $tenant->getKey()) {
-            return back()->with('error', 'User does not belong to this tenant.');
-        }
-
-        if ($user->id === $currentUser->id) {
-            return back()->with('error', 'You cannot impersonate yourself.');
-        }
-
-        if ($user->isTenantAdmin() || $user->isSuperAdmin()) {
-            return back()->with('error', 'Cannot impersonate admin users.');
-        }
-
-        if (! $user->isEmployee()) {
-            return back()->with('error', 'You can only impersonate employees.');
-        }
-
-        session([
-            'impersonator_id' => $currentUser->id,
-            'impersonator_return_url' => route('tenant.settings.roles-permissions.index'),
-        ]);
-        auth()->login($user);
-
-        return redirect()->route('employee.dashboard')
-            ->with('info', "You are now impersonating {$user->name}.");
+        return $access->start($request, $user);
     }
 
     private function currentTenant(): Tenant

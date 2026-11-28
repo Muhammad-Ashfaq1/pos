@@ -91,18 +91,9 @@ npm run dev
 php artisan storage:link
 ```
 
-## Default credentials
+## Provisioning
 
-Created by the seeders:
-
-| Role | Email | Password |
-|------|-------|----------|
-| Super admin | `superadmin@obtainsolutions.com` | `password` |
-| Demo tenant admin | `admin1@obtainsolutions.com` | `password` |
-| Demo employees | `employee{shopId}{n}@obtainsolutions.com` | `password` |
-| Demo role users | `manager1@…`, `cashier1@…`, etc. | `password` |
-
-Super admin lands on `/admin/dashboard`; tenant admin lands on `/tenant/dashboard`; employees land on `/employee/dashboard`. The full sign-up → email-verify → super-admin-approval flow is documented in [docs/auth-and-onboarding.md](docs/auth-and-onboarding.md).
+Default seeding prepares roles, permissions and plans. To create a central administrator, supply SUPER_ADMIN_EMAIL and SUPER_ADMIN_PASSWORD securely in the process environment, then explicitly run the SuperAdminSeeder. It rejects existing accounts. For synthetic local shops only, set a dedicated TENANT_DEMO_PASSWORD and explicitly run DemoSeeder. Both secrets require at least 16 characters.
 
 ## Common commands
 

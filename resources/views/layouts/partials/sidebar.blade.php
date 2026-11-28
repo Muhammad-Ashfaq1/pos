@@ -448,10 +448,10 @@
 
         @if (session()->has('impersonator_id'))
             <li class="menu-item {{ $stopImpersonationPinClass }}">
-                <a href="{{ route('admin.impersonate.stop') }}" class="menu-link text-warning">
+                <form method="POST" action="{{ route('admin.impersonate.stop') }}">@csrf<button type="submit" class="menu-link text-warning">
                     <i class="menu-icon icon-base ti tabler-user-x"></i>
                     <div>Stop Impersonation</div>
-                </a>
+                </button></form>
             </li>
         @endif
 
