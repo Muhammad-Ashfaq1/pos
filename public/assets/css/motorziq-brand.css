@@ -1,0 +1,12 @@
+/* Presentation tokens. Apply this class only to the identity preview during concept review. */
+.motorziq-brand {
+    --motorziq-navy: #080F1E;
+    --motorziq-primary: #2563EB;
+    --motorziq-accent: #22D3EE;
+    --motorziq-slate: #64748B;
+    --motorziq-background: #F8FAFC;
+    --motorziq-white: #FFFFFF;
+    --motorziq-font-heading: "Sora", system-ui, sans-serif;
+    --motorziq-font-body: "Inter", system-ui, sans-serif;
+    --motorziq-font-arabic: "Noto Sans Arabic", "Geeza Pro", Tahoma, sans-serif;
+}
