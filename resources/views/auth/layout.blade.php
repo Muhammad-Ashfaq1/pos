@@ -22,11 +22,6 @@
     <link rel="apple-touch-icon" href="{{ asset('assets/img/favicon/apple-touch-icon.png') }}" />
     @include('layouts.partials.pwa-head')
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap"
-      rel="stylesheet" />
 
     <link rel="stylesheet" href="{{ asset('assets/vendor/fonts/iconify-icons.css') }}" />
     <script src="{{ asset('assets/vendor/libs/@algolia/autocomplete-js.js') }}"></script>
@@ -43,8 +38,9 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notiflix@3.2.8/dist/notiflix-3.2.8.min.css">
     <script src="{{ asset('assets/vendor/js/template-customizer.js') }}"></script>
     <script src="{{ asset('assets/js/config.js') }}"></script>
+    <link rel="stylesheet" href="{{ asset('assets/css/motorziq-brand.css') }}?v={{ filemtime(public_path('assets/css/motorziq-brand.css')) }}" />
 </head>
-<body>
+<body class="motorziq-brand motorziq-ui motorziq-platform">
   <div class="container-xxl">
     @yield('content')
   </div>

@@ -1,4 +1,5 @@
 @php
+  $staffBranding = true;
   $authUser = auth()->user();
   $routeName = request()->route()?->getName() ?? '';
   $panelContext = trim($__env->yieldContent('panel_context'));
@@ -21,6 +22,7 @@
   }
 
   $posTheme = \App\Support\AppTheme::resolve($authUser);
+  $platformShell = $authUser?->isSuperAdmin() && ! $authUser?->tenant_id;
   $bodyClasses .= ' '.$posTheme['classes'].' ';
 
   $contentContainerClass = trim($__env->yieldContent('content_container_class')) ?: ($isEmployeePanel
@@ -77,11 +79,13 @@
     @include('layouts.partials.pwa-head')
 
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&ampdisplay=swap"
-      rel="stylesheet" />
+    @unless ($platformShell)
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&ampdisplay=swap"
+          rel="stylesheet" />
+    @endunless
 
     <link rel="stylesheet" href="{{ asset('assets/vendor/fonts/iconify-icons.css') }}" />
 
@@ -140,10 +144,11 @@
     <script src="{{ asset('assets/js/pos-theme.js') }}?v={{ filemtime(public_path('assets/js/pos-theme.js')) }}"></script>
     <script src="{{ asset('assets/js/pos-theme-bridge.js') }}?v={{ filemtime(public_path('assets/js/pos-theme-bridge.js')) }}"></script>
 
-    <title>@yield('title', config('app.name', 'Oil Change POS'))</title>
+    <title>@yield('title', config('branding.display_name'))@if ($platformShell && $__env->hasSection('title')) — {{ config('branding.display_name') }}@endif</title>
+    <link rel="stylesheet" href="{{ asset('assets/css/motorziq-brand.css') }}?v={{ filemtime(public_path('assets/css/motorziq-brand.css')) }}" />
   </head>
 
-  <body>
+  <body @class(['motorziq-brand', 'motorziq-ui', 'motorziq-platform' => $platformShell])>
     <div class="layout-wrapper layout-content-navbar  ">
       <div class="layout-container">
         @include($isEmployeePanel ? 'employee.partials.sidebar' : 'layouts.partials.sidebar')

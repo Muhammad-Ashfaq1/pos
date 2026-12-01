@@ -3,8 +3,8 @@
     $isSuperAdmin = $user?->isSuperAdmin();
     $contextLabel = $isSuperAdmin
         ? 'Central Admin'
-        : ($user?->tenant?->display_name ?? config('app.name', 'Oil Change POS'));
-    $contextName = $isSuperAdmin ? config('app.name', 'Oil Change POS') : null;
+        : ($user?->tenant?->display_name ?? config('branding.display_name'));
+    $contextName = $isSuperAdmin ? config('branding.display_name') : null;
 @endphp
 
 <nav class="layout-navbar container-xxl navbar-detached navbar navbar-expand-xl align-items-center bg-navbar-theme pos-navbar pos-tone-primary"

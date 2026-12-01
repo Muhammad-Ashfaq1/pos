@@ -1,6 +1,6 @@
 # Proposed branding implementation sequence
 
-**Decision requested after inventory review:** approve the display-copy scope, asset treatment and outstanding inputs below. All steps in this plan are future work. The file-level scope and individual checks are in [BRANDING-TRACKER.md](BRANDING-TRACKER.md).
+**Original inventory plan.** The owner subsequently approved Concept A. Phase 2 assets and the Phase 3 public site are implemented locally. The sequence below records the original proposal. See the [current tracker](BRANDING-TRACKER.md) for disposition. The file-level scope and individual checks are in [BRANDING-TRACKER.md](BRANDING-TRACKER.md).
 
 | Order | Scope | Exit evidence for later review |
 |---|---|---|

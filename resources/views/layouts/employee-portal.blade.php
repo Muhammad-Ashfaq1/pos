@@ -1,4 +1,5 @@
 @php
+    $staffBranding = true;
     $posTheme = \App\Support\AppTheme::resolve(auth()->user());
     $employeeNavMode = \App\Support\EmployeeNavigation::navMode(auth()->user());
     $employeeBottomNav = \App\Support\EmployeeNavigation::bottomNav(auth()->user());
@@ -21,8 +22,8 @@
     <meta name="pos-table-scope" content="{{ \App\Support\TableFragment::scopeToken() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="description" content="@yield('meta_description', 'Employee Portal UI preview for the POS app.')" />
-    <title>@yield('title', 'Employee Portal')</title>
+    <meta name="description" content="@yield('meta_description', 'Employee workspace for shop operations and point of sale.')" />
+    <title>@yield('title', config('branding.display_name').' · Employee Portal')</title>
 
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('assets/img/favicon/favicon-32.png') }}" />
     <link rel="icon" type="image/png" href="{{ asset('assets/img/favicon/favicon.png') }}" />
@@ -788,8 +789,9 @@
     @include('partials._theme-prepaint')
     <script src="{{ asset('assets/js/pos-theme.js') }}?v={{ filemtime(public_path('assets/js/pos-theme.js')) }}"></script>
     <script src="{{ asset('assets/js/pos-theme-bridge.js') }}?v={{ filemtime(public_path('assets/js/pos-theme-bridge.js')) }}"></script>
+    <link rel="stylesheet" href="{{ asset('assets/css/motorziq-brand.css') }}?v={{ filemtime(public_path('assets/css/motorziq-brand.css')) }}" />
 </head>
-<body class="employee-admin-preview {{ $employeeUsesSidebar ? 'employee-nav-sidebar-mode' : 'employee-nav-bottom-mode' }}">
+<body class="motorziq-brand motorziq-ui employee-admin-preview {{ $employeeUsesSidebar ? 'employee-nav-sidebar-mode' : 'employee-nav-bottom-mode' }}">
     <div class="preview-shell">
         @if($employeeUsesSidebar)
             @include('employee.partials.preview-sidebar')

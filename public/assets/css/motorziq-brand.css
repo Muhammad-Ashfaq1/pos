@@ -1,4 +1,4 @@
-/* Presentation tokens. Apply this class only to the identity preview during concept review. */
+/* Presentation tokens. Opt in on Motorziq-owned surfaces. Merchant palettes have their own scope. */
 .motorziq-brand {
     --motorziq-navy: #080F1E;
     --motorziq-primary: #2563EB;
@@ -6,7 +6,81 @@
     --motorziq-slate: #64748B;
     --motorziq-background: #F8FAFC;
     --motorziq-white: #FFFFFF;
+    --motorziq-action-hover: color-mix(in srgb, var(--motorziq-primary) 78%, var(--motorziq-navy));
+    --motorziq-supporting-ink: color-mix(in srgb, var(--motorziq-slate) 65%, var(--motorziq-navy));
+    --motorziq-divider: color-mix(in srgb, var(--motorziq-slate) 23%, var(--motorziq-white));
     --motorziq-font-heading: "Sora", system-ui, sans-serif;
     --motorziq-font-body: "Inter", system-ui, sans-serif;
     --motorziq-font-arabic: "Noto Sans Arabic", "Geeza Pro", Tahoma, sans-serif;
+}
+
+/* App-specific family names keep these declarations independent of the public page. */
+@font-face {
+    font-family: "Motorziq Inter";
+    src: url("../fonts/motorziq/Inter.ttf") format("truetype");
+    font-weight: 100 900;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Motorziq Sora";
+    src: url("../fonts/motorziq/Sora.ttf") format("truetype");
+    font-weight: 100 800;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Motorziq Arabic";
+    src: url("../fonts/motorziq/NotoSansArabic.ttf") format("truetype");
+    font-weight: 100 900;
+    font-display: swap;
+    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+.motorziq-ui .motorziq-logo { display: inline-flex; align-items: center; vertical-align: middle; }
+.motorziq-ui .motorziq-logo img { display: block; max-inline-size: 100%; object-fit: contain; }
+.motorziq-ui .motorziq-logo .motorziq-logo-dark { display: none; }
+[data-bs-theme="dark"] .motorziq-ui .motorziq-logo .motorziq-logo-light { display: none; }
+[data-bs-theme="dark"] .motorziq-ui .motorziq-logo .motorziq-logo-dark { display: block; }
+
+/* The employee preview header and side rail keep a light background in both themes. */
+[data-bs-theme="dark"] .motorziq-ui :is(.preview-header,.employee-preview-sidebar) .motorziq-logo .motorziq-logo-light { display: block; }
+[data-bs-theme="dark"] .motorziq-ui :is(.preview-header,.employee-preview-sidebar) .motorziq-logo .motorziq-logo-dark { display: none; }
+
+.motorziq-platform {
+    font-family: "Motorziq Inter", "Motorziq Arabic", var(--motorziq-font-body);
+}
+.motorziq-platform :is(h1,h2,h3,h4,h5,h6,.pos-glass-intro-title) {
+    font-family: "Motorziq Sora", "Motorziq Arabic", var(--motorziq-font-heading);
+}
+:is([data-bs-theme="light"]:not([data-pos-theme]), [data-bs-theme="light"][data-pos-theme="lake"]) .motorziq-platform { background-color: var(--motorziq-background); }
+:is([data-bs-theme="light"]:not([data-pos-theme]), [data-bs-theme="light"][data-pos-theme="lake"]) .motorziq-platform :is(.pos-navbar-org-name,.misc-wrapper h1,.card-body h4) { color: var(--motorziq-navy); }
+:is([data-bs-theme="light"]:not([data-pos-theme]), [data-bs-theme="light"][data-pos-theme="lake"]) .motorziq-platform .btn-primary {
+    --bs-btn-bg: var(--motorziq-primary);
+    --bs-btn-border-color: var(--motorziq-primary);
+    --bs-btn-hover-bg: var(--motorziq-action-hover);
+    --bs-btn-hover-border-color: var(--motorziq-action-hover);
+    --bs-btn-active-bg: var(--motorziq-action-hover);
+    --bs-btn-active-border-color: var(--motorziq-action-hover);
+    --bs-btn-color: var(--motorziq-white);
+}
+.motorziq-platform .app-loader-spinner {
+    --app-loader-blue: var(--motorziq-primary);
+    --app-loader-cyan: var(--motorziq-accent);
+}
+
+/* Use solid white ink on the shared dark high-contrast rail. */
+[data-pos-theme="high-contrast"] #layout-menu .motorziq-logo-dark {
+    content: url("../img/logo/motorziq-white.svg");
+}
+[data-pos-theme="high-contrast"] #layout-menu .motorziq-lockup .motorziq-logo-dark {
+    content: url("../img/logo/motorziq-horizontal-white.svg");
+}
+
+[data-bs-theme="light"][data-pos-theme="lake"] .motorziq-platform :is(#layout-menu, #layout-navbar) {
+    --bs-primary: var(--motorziq-primary);
+    --bs-primary-rgb: 37, 99, 235;
+}
+[data-bs-theme="light"][data-pos-theme="lake"] .motorziq-platform #layout-menu .menu-item.active > .menu-link:not(.menu-toggle) {
+    background: var(--motorziq-primary);
+    color: var(--motorziq-white);
 }

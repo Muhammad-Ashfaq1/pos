@@ -1,6 +1,6 @@
 @extends('auth.layout')
 @section('title')
-    Forgot Password - {{ config('app.name') }}
+    Forgot Password - {{ config('branding.display_name') }}
 @endsection
 
 @section('content')
@@ -12,14 +12,11 @@
           <!-- Logo -->
           <div class="app-brand justify-content-center mb-6">
             <a href="{{ url('/') }}" class="app-brand-link">
-              <span class="app-brand-logo demo">
-                @include('layouts.partials.brand-logo')
-              </span>
-              <span class="app-brand-text demo text-heading fw-bold ms-2">{{ config('app.name') }}</span>
+              @include('layouts.partials.motorziq-logo', ['horizontal' => true, 'size' => 34])
             </a>
           </div>
           <!-- /Logo -->
-          <h4 class="mb-1">Forgot your password? 🔒</h4>
+          <h4 class="mb-1">Forgot your password?</h4>
           <p class="mb-6">Enter your email and we'll send you a link to reset your password.</p>
 
 

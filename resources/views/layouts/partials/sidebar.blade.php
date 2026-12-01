@@ -457,7 +457,7 @@
 
         <li class="menu-item menu-copyright {{ $copyrightPinClass }}">
             <div class="menu-link">
-                <div>&copy; {{ now()->year }} {{ config('app.name', 'AutoServe') }}</div>
+                <div>{{ config('branding.attribution') }}</div>
             </div>
         </li>
     </ul>

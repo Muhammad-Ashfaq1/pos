@@ -1,7 +1,7 @@
 @extends('auth.layout')
 
 @section('title')
-    Verify Email - {{ config('app.name') }}
+    Verify Email - {{ config('branding.display_name') }}
 @endsection
 
 @section('content')
@@ -11,10 +11,7 @@
                 <div class="card-body">
                     <div class="app-brand justify-content-center mb-6">
                         <a href="{{ url('/') }}" class="app-brand-link">
-                            <span class="app-brand-logo demo">
-                                @include('layouts.partials.brand-logo')
-                            </span>
-                            <span class="app-brand-text demo text-heading fw-bold ms-2">{{ config('app.name') }}</span>
+                            @include('layouts.partials.motorziq-logo', ['horizontal' => true, 'size' => 34])
                         </a>
                     </div>
 

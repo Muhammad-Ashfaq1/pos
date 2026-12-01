@@ -1,29 +1,25 @@
-# Selected-asset generation plan
+# Generating the approved Motorziq assets
 
-**Entry condition:** the owner selects A, B or C and approves the final geometry and wordmark. Keep the approved master revision and hashes with the output manifest. The paths below are future destinations.
+Start with the eleven SVGs in `public/assets/img/logo/motorziq*.svg`. The owner-approved source copies live under `docs/motorziq-branding/concepts/mz-monogram/`. The symbol and horizontal lockups have separate light, dark, black and white files. Three additional masters define the small favicon, rounded launcher and full-bleed maskable compositions. [Production inventory with file hashes](BRAND-ASSET-REGISTER.md#production-inventory)
 
-## Masters and consumers
+## Reproduce an export
 
-1. Stage the selected symbol, lockup and dark/reverse variants in an isolated output directory. Use the standalone vector for `public/assets/img/logo/motorziq.svg` and its Flutter counterpart `mobile-app/assets/brand/motorziq.svg`; this works for consumers that already render the name separately. Keep the complete outlined lockup as a separate source for brand materials.
-2. For Blade, adapt the platform `brand-logo` include only after approval. The `shop-brand` partial must still choose an uploaded shop mark and merchant name, tagline and colors using its existing precedence. For Flutter, place the new asset beside the old one, declare it in pubspec, and adjust the path in AppLogo. Compare splash/login/home and compact layouts before changing the shared widget.
-3. Review `mobile-app/tooling/generate-icons.sh` before running it. It currently reads the AutoServe master, writes to active destinations and copies into the historical Flutter asset. Prepare a staging-output version first. Its Swift renderer creates an opaque white canvas with 12% ordinary or 22% maskable padding per edge. Use the approved background and a single padding step. An already inset proof fed to that renderer would acquire a second margin. The docs-only proof icons are composition guides.
-4. Render from approved vector at 1024 px or larger, then downsample per target. Compare small icons on real surfaces, check transparent corners only where intended, and test a circular and rounded-square mask. Keep critical artwork inside the centered circle of radius 40% of the maskable canvas width. [W3C maskable safe zone](https://www.w3.org/TR/appmanifest/#icon-masks)
-5. Compare the staged manifest with existing filenames and dimensions, test local installs and upgrades, and review old asset hashes before publication. Continue using the historical OCC PNG for archived email references. Historical document regeneration stays on its current rendering path.
+From the repository root on macOS, use the existing Bash entry point. It calls Python 3 with Pillow and compiles the AppKit SVG renderer with the local Swift compiler. The social card uses the distributed Inter and Sora font files. The validated export used Pillow 12.3.0. Byte comparison across machines requires matching renderers and font files.
 
-## Output manifest
+```sh
+stage=$(mktemp -d)
+bash mobile-app/tooling/generate-icons.sh --output-root "$stage"
+```
 
-The Phase 1 tracker lists each individual destination filename and measured size. Preserve file names, manifests, install IDs, density designations and asset-catalog metadata. [Detailed path inventory](BRANDING-TRACKER.md)
+The staged tree mirrors repository-relative destination paths. Compare it with the inventory before copying anything. Running the command without `--output-root` writes the 44 derived assets into the checkout. The generator only reads the approved masters. Its destination list excludes the old AutoServe SVGs and OCC PNG, the eleven approved source masters, B/C alternatives and platform identifier files.
 
-| Destination | Format and size in pixels | Export notes |
-|---|---|---|
-| `public/assets/img/favicon/` and `public/favicon.ico` | favicon-32.png 32; favicon.png 64; apple-touch-icon.png 180; favicon.ico with 32 px entry | Existing Python ICO writer handles asset favicon. Explicitly populate and decode the root ICO, currently empty. |
-| `public/assets/img/pwa/` | icon-192.png 192; icon-512.png 512; icon-maskable-512.png 512; apple-touch-icon.png 180 | Maskable gets full-bleed background. Preserve webmanifest ID, scope, start URL, service-worker registration/cache names and URLs. |
-| `mobile-app/assets/brand/` | New SVG; icon-512.png and icon-maskable-512.png at 512 | Keep historical SVG bytes and asset key. |
-| `mobile-app/android/app/src/main/res/mipmap-*/ic_launcher.png` | mdpi 48; hdpi 72; xhdpi 96; xxhdpi 144; xxxhdpi 192 | Verify icon label and upgrade using the existing application ID. |
-| `mobile-app/ios/Runner/Assets.xcassets/AppIcon.appiconset/` | 20 pt × 1/2/3; 29 pt × 1/2/3; 40 pt × 1/2/3; 60 pt × 2/3; 76 pt × 1/2; 83.5 pt × 2; 1024 pt × 1 | Emit opaque PNGs to existing slots; validate dimensions against Contents.json. |
-| `mobile-app/ios/Runner/Assets.xcassets/LaunchImage.imageset/` | LaunchImage.png 168; @2x 336; @3x 504 | Match the existing storyboard and existing bundle identifiers. |
-| `mobile-app/web/` | favicon.png 32; icons/Icon-192.png and Icon-512.png; Icon-maskable-192.png and Icon-maskable-512.png at named sizes | Check Flutter web independently of Laravel PWA. |
-| `public/assets/img/logo/motorziq-email.png` | Proposed 144 × 144 PNG to display at 36 × 36 | Export the symbol for a small inline header; check a synthetic message with images enabled and disabled. Preserve merchant image precedence and mailed legacy URLs. |
-| `public/assets/img/logo/motorziq-social.png` | Proposed 1200 × 630 PNG | Compose the full lockup with generous margins and verify the card at thumbnail size. Preview Open Graph and social metadata locally. |
+| Source | Consumer and export |
+|---|---|
+| Rounded launcher | RGBA Android launchers, ordinary PWA and Flutter web icons, iOS launch images and the Flutter 512 px asset. For iOS app slots and both Apple touch icons, composite over Midnight Navy and emit RGB. |
+| Maskable master | Render full bleed at 1536 px before downsampling. The master already supplies the safe inset. Serve the resulting opaque PNGs at the existing PWA and Flutter filenames. |
+| Favicon master | Export 32 and 64 px PNGs and both ICO files. Each ICO contains 16, 32 and 48 px entries. |
+| Light symbol | Transparent 144 px email image for display at 36 px. The existing transaction mail template retains its original image reference. |
+| Dark horizontal lockup | Composite onto the 1200 × 630 social card with the approved tagline, category and parent attribution. |
+| Light symbol and both horizontal lockups | Exact SVG copies under the Flutter bundle’s `assets/brand/` keys. AppLogo chooses the dark or light horizontal file. |
 
-No migration, mail change, environment edit, DNS update, cache purge or deployment is part of asset generation.
+The generator reads the existing iOS catalog entries for dimensions and scale. Android outputs target the five existing density folders. The register identifies every filename, dimension, format and checksum. The public manifest and launcher catalogs continue to reference those paths. [Final validation](PHASE-02-REPORT.md)

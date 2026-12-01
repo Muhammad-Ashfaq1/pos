@@ -1,5 +1,7 @@
 # Motorziq branding inventory
 
+This inventory records the original checkout. For the subsequent owner decision, protected-asset verification and public website changes, see the [approval](FINAL-LOGO-APPROVAL.md), [asset report](PHASE-02-REPORT.md) and [website report](PHASE-03-REPORT.md).
+
 **29 November 2026 · Repository audit and plan only**
 
 | Baseline | Recorded value |

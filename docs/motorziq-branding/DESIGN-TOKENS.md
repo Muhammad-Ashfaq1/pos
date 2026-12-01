@@ -1,6 +1,6 @@
 # Motorziq design tokens
 
-The preview binds these properties to the single `.motorziq-brand` container. Only the local review page imports the stylesheet. Presentation strings and the same six hex values also live in the Laravel configuration. All four selected asset slots are null pending owner approval. [Token stylesheet](../../public/assets/css/motorziq-brand.css) · [Laravel presentation configuration](../../config/branding.php)
+The public landing page and original identity preview opt into the same `.motorziq-brand` scope. The public stylesheet loads the three licensed families locally. Laravel presentation configuration supplies the approved strings, six colors and final asset paths. [Token stylesheet](../../public/assets/css/motorziq-brand.css) · [Laravel presentation configuration](../../config/branding.php)
 
 | Token suffix after `--motorziq-` | Value | Intended use |
 |---|---|---|
@@ -10,6 +10,9 @@ The preview binds these properties to the single `.motorziq-brand` container. On
 | slate | `#64748B` | Secondary text on white or Cloud White |
 | background | `#F8FAFC` | Light review canvas |
 | white | `#FFFFFF` | Cards, inverse text and primary button labels |
+| action-hover | 78% Electric Blue mixed with Midnight Navy | Hover and focused action fill |
+| supporting-ink | 65% Slate Gray mixed with Midnight Navy | Supporting text on light surfaces |
+| divider | 23% Slate Gray mixed with Pure White | Quiet section and navigation rules |
 | font-heading | Sora, system-ui, sans-serif | Platform display headings |
 | font-body | Inter, system-ui, sans-serif | Interface labels, inputs, supporting copy |
 | font-arabic | Noto Sans Arabic, Geeza Pro, Tahoma, sans-serif | Arabic brand specimen |

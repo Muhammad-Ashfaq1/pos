@@ -11,35 +11,31 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="index, follow" />
-    <meta name="description" content="@yield('meta_description', 'AutoServe is a SaaS POS and operations system for car garages, oil change shops, quick auto service centers, and workshop businesses.')" />
-    <meta name="keywords" content="@yield('meta_keywords', 'auto repair shop software, garage management software, oil change POS software, auto service point of sale, workshop billing software')" />
-    <meta name="author" content="{{ config('app.name') }}" />
-    <title>@yield('title', 'AutoServe - Integrated Automotive Solutions')</title>
-
+    @php
+        $pageTitle = config('branding.display_name').' | '.config('branding.category');
+        $description = 'Motorziq connects POS billing, inventory, customers and vehicle records for automotive businesses. A product by Obtain Solutions.';
+    @endphp
+    <title>{{ $pageTitle }}</title>
+    <meta name="description" content="{{ $description }}" />
+    <meta name="keywords" content="Motorziq, automotive business OS, garage POS, oil change billing, vehicle records, spare parts inventory" />
+    <meta name="author" content="{{ config('branding.parent_company') }}" />
     <link rel="canonical" href="{{ url()->current() }}" />
-
-    {{-- Open Graph / social sharing --}}
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="{{ config('app.name') }}" />
-    <meta property="og:title" content="@yield('title', 'AutoServe - Integrated Automotive Solutions')" />
-    <meta property="og:description" content="@yield('meta_description', 'AutoServe is a SaaS POS and operations system for car garages, oil change shops, quick auto service centers, and workshop businesses.')" />
+    <meta property="og:site_name" content="{{ config('branding.display_name') }}" />
+    <meta property="og:title" content="{{ $pageTitle }}" />
+    <meta property="og:description" content="{{ $description }}" />
     <meta property="og:url" content="{{ url()->current() }}" />
-    <meta property="og:image" content="{{ asset('assets/img/logo/occ.png') }}" />
+    <meta property="og:image" content="{{ asset(config('branding.assets.social')) }}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Motorziq. The Engine Behind Your Business." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="@yield('title', 'AutoServe - Integrated Automotive Solutions')" />
-    <meta name="twitter:description" content="@yield('meta_description', 'AutoServe is a SaaS POS and operations system for car garages, oil change shops, quick auto service centers, and workshop businesses.')" />
-    <meta name="twitter:image" content="{{ asset('assets/img/logo/occ.png') }}" />
-
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('assets/img/favicon/favicon-32.png') }}" />
-    <link rel="icon" type="image/png" href="{{ asset('assets/img/favicon/favicon.png') }}" />
-    <link rel="apple-touch-icon" href="{{ asset('assets/img/favicon/apple-touch-icon.png') }}" />
-    @include('layouts.partials.pwa-head')
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,500;1,600;1,700;1,800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
-        rel="stylesheet" />
+    <meta name="twitter:title" content="{{ $pageTitle }}" />
+    <meta name="twitter:description" content="{{ $description }}" />
+    <meta name="twitter:image" content="{{ asset(config('branding.assets.social')) }}" />
+    <meta name="twitter:image:alt" content="Motorziq. The Engine Behind Your Business." />
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset(config('branding.assets.favicon')) }}" />
+    @include('layouts.partials.pwa-head', ['installTitle' => config('branding.display_name'), 'installTheme' => config('branding.colors.navy')])
 
     <link rel="stylesheet" href="{{ asset('assets/vendor/fonts/iconify-icons.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/vendor/libs/node-waves/node-waves.css') }}" />
@@ -47,6 +43,7 @@
     <link rel="stylesheet" href="{{ asset('assets/vendor/css/core.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/demo.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/css/motorziq-brand.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/public-landing.css') }}?v={{ filemtime(public_path('assets/css/public-landing.css')) }}" />
 
     <script src="{{ asset('assets/vendor/js/helpers.js') }}"></script>
@@ -54,7 +51,7 @@
 
     @yield('styles')
 </head>
-<body>
+<body class="motorziq-brand">
     @yield('content')
 
     <script src="{{ asset('assets/vendor/libs/jquery/jquery.js') }}"></script>

@@ -1,5 +1,7 @@
 # Legacy brand references
 
+This inventory records the original checkout. For the subsequent owner decision, protected-asset verification and public website changes, see the [approval](FINAL-LOGO-APPROVAL.md), [asset report](PHASE-02-REPORT.md) and [website report](PHASE-03-REPORT.md).
+
 Use this register when reviewing remaining search results after a future presentation change. Paths and line numbers refer to commit `57acb42eb7fa67aa687c0f3161be027827404618`. The searchable terms below include old labels that should intentionally survive.
 
 | Boundary | Existing paths and identity | Reason to retain or gate |

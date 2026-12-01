@@ -6,7 +6,7 @@ class AppColors {
   /// Lake theme primary — matches web `--bs-primary` on `pos-theme-lake`.
   static const Color primary = Color(0xFF696CFF);
   static const Color primaryDark = Color(0xFF5A5DE6);
-  static const Color splashBlue = Color(0xFF696CFF);
+  static const Color splashNavy = Color(0xFF080F1E);
   static const Color logoGreen = Color(0xFF34C759);
   static const Color success = Color(0xFF34C759);
   static const Color error = Color(0xFFFF3B30);

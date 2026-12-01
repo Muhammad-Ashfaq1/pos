@@ -19,11 +19,15 @@ return [
         'white' => '#FFFFFF',
     ],
 
-    // Populate only after the owner selects artwork and approves its publication.
+    // Public assets resolve with asset(); mobile keys resolve inside the Flutter bundle.
     'assets' => [
-        'logo' => null,
-        'email' => null,
-        'social' => null,
-        'mobile' => null,
+        'logo' => 'assets/img/logo/motorziq.svg',
+        'logo_dark' => 'assets/img/logo/motorziq-dark.svg',
+        'horizontal_light' => 'assets/img/logo/motorziq-horizontal-light.svg',
+        'horizontal_dark' => 'assets/img/logo/motorziq-horizontal-dark.svg',
+        'favicon' => 'assets/img/favicon/favicon-32.png',
+        'email' => 'assets/img/logo/motorziq-email.png',
+        'social' => 'assets/img/logo/motorziq-social.png',
+        'mobile' => 'assets/brand/motorziq.svg',
     ],
 ];

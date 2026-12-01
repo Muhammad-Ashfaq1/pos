@@ -25,3 +25,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/brand/autoserve.svg
+    - assets/brand/motorziq.svg
+    - assets/brand/motorziq-horizontal-light.svg
+    - assets/brand/motorziq-horizontal-dark.svg
+    - assets/brand/icon-512.png
+    - assets/brand/icon-maskable-512.png

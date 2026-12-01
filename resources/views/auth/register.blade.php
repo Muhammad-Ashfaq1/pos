@@ -1,7 +1,7 @@
 @extends('auth.layout')
 
 @section('title')
-    Register - {{ config('app.name') }}
+    Register - {{ config('branding.display_name') }}
 @endsection
 
 @section('content')
@@ -12,9 +12,9 @@
 
                 
                 <div class="text-center mb-4">
-                    <h3 class="fw-bold">Shops</h3>
-                    <h5 class="mb-1">Adventure starts here 🚀</h5>
-                    <p class="text-muted">Create your shop and start managing everything easily.</p>
+                    @include('layouts.partials.motorziq-logo', ['horizontal' => true, 'size' => 34])
+                    <h4 class="mt-3 mb-1">Register your shop</h4>
+                    <p class="text-muted">Enter your owner and business details to request a workspace.</p>
                 </div>
 
                 <form id="shop-registration-form" action="{{ route('register.store') }}" method="POST" novalidate>

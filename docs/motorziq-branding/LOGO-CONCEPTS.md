@@ -1,6 +1,6 @@
 # Motorziq logo concepts
 
-**Recommendation for owner selection: A, the MZ monogram.** Its two letters connect the symbol to the name on first viewing. The open diagonal between the letters also survives in black ink and at favicon size. The small cyan foot is a useful secondary cue when color is available.
+**Owner decision, 30 November 2026. Concept A is approved. B and C are archived design alternatives.** Its two letters connect the symbol to the name on first viewing. The open diagonal between the letters also survives in black ink and at favicon size. The small cyan foot is a useful secondary cue when color is available.
 
 | Direction | Construction | Strength | Small-size tradeoff | Editable color master |
 |---|---|---|---|---|
@@ -10,4 +10,4 @@
 
 Each symbol is drawn from original SVG paths. The lowercase wordmark uses outlined Sora lettering; every lockup retains separate editable symbol and lettering groups. To revise the symbol, edit the named group in the master and synchronize its standalone and proof variants. Color variants use identical letter outlines. The black and white editions use one solid ink on transparent ground.
 
-Use the horizontal lockup where the name needs to be read. Reserve at least one quarter of the lockup height as clear space on all sides. Use the standalone symbol for a favicon, launcher or narrow rail. Inspect the full-bleed maskable proof separately from the rounded launcher mockup before selection. The candidate artwork is for design review. Trademark review is outside this study. [Visual proofs](previews/brand-preview.html#proofs)
+Use the horizontal lockup where the name needs to be read. Reserve at least one quarter of the lockup height as clear space on all sides. Use the standalone symbol for a favicon, launcher or narrow rail. Inspect the full-bleed maskable proof separately from the rounded launcher mockup when checking crops. The original concept files preserve the design review. Trademark review is outside this study. [Visual proofs](previews/brand-preview.html#proofs)

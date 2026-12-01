@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "AutoServe",
-  "short_name": "AutoServe",
-  "description": "AutoServe \u2014 multi-tenant POS and operations platform for auto service businesses.",
+  "name": "Motorziq",
+  "short_name": "Motorziq",
+  "description": "Motorziq | Automotive Business OS",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
@@ -12,7 +12,7 @@
   ],
   "orientation": "any",
   "background_color": "#ffffff",
-  "theme_color": "#4f46e5",
+  "theme_color": "#080F1E",
   "lang": "en",
   "dir": "ltr",
   "categories": [

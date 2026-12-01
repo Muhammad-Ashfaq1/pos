@@ -3,8 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:pos_mobile/app/theme/app_colors.dart';
-import 'package:pos_mobile/app/theme/app_spacing.dart';
-import 'package:pos_mobile/app/theme/app_text_styles.dart';
 
 class AppLogo extends StatelessWidget {
   const AppLogo({
@@ -18,24 +16,12 @@ class AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textStyle =
-        onDark ? AppTextStyles.displayLogo : AppTextStyles.displayLogoBlue;
-    final size = compact ? 28.0 : 36.0;
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SvgPicture.asset(
-          'assets/brand/autoserve.svg',
-          width: size,
-          height: size,
-        ),
-        const SizedBox(width: AppSpacing.xs),
-        Text(
-          'AutoServe',
-          style: textStyle.copyWith(fontSize: compact ? 20 : 26),
-        ),
-      ],
+    return SvgPicture.asset(
+      onDark
+          ? 'assets/brand/motorziq-horizontal-dark.svg'
+          : 'assets/brand/motorziq-horizontal-light.svg',
+      width: compact ? 116 : 152,
+      semanticsLabel: 'Motorziq',
     );
   }
 }

@@ -13,17 +13,12 @@
         name="viewport"
         content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>@yield('title') — {{ config('app.name') }}</title>
+    <title>@yield('title') — {{ config('branding.display_name') }}</title>
 
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('assets/img/favicon/favicon-32.png') }}" />
     <link rel="icon" type="image/png" href="{{ asset('assets/img/favicon/favicon.png') }}" />
     <link rel="apple-touch-icon" href="{{ asset('assets/img/favicon/apple-touch-icon.png') }}" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap"
-        rel="stylesheet" />
 
     <link rel="stylesheet" href="{{ asset('assets/vendor/fonts/iconify-icons.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/vendor/libs/node-waves/node-waves.css') }}" />
@@ -33,16 +28,14 @@
 
     <script src="{{ asset('assets/vendor/js/helpers.js') }}"></script>
     <script src="{{ asset('assets/js/config.js') }}"></script>
+    <link rel="stylesheet" href="{{ asset('assets/css/motorziq-brand.css') }}?v={{ filemtime(public_path('assets/css/motorziq-brand.css')) }}" />
 </head>
-<body>
+<body class="motorziq-brand motorziq-ui motorziq-platform">
     <div class="container-xxl container-p-y">
         <div class="misc-wrapper">
             <div class="app-brand justify-content-center mb-6">
                 <a href="{{ url('/') }}" class="app-brand-link">
-                    <span class="app-brand-logo demo">
-                        @include('layouts.partials.brand-logo', ['size' => 36])
-                    </span>
-                    <span class="app-brand-text demo text-heading fw-bold ms-2">{{ config('app.name') }}</span>
+                    @include('layouts.partials.motorziq-logo', ['horizontal' => true, 'size' => 34])
                 </a>
             </div>
 

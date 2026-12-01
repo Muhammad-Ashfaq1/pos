@@ -1,7 +1,7 @@
 @extends('auth.layout')
 
 @section('title')
-    Login - {{ config('app.name') }}
+    Login - {{ config('branding.display_name') }}
 @endsection
 
 @section('content')
@@ -13,21 +13,18 @@
             <!-- Logo -->
             <div class="app-brand justify-content-center mb-6">
               <a href="{{ url('/') }}" class="app-brand-link">
-                <span class="app-brand-logo demo">
-                  @include('layouts.partials.brand-logo')
-                </span>
-                <span class="app-brand-text demo text-heading fw-bold ms-2">{{ config('app.name') }}</span>
+                @include('layouts.partials.motorziq-logo', ['horizontal' => true, 'size' => 34])
               </a>
             </div>
             <!-- /Logo -->
-            <h4 class="mb-1">Welcome back</h4>
-            <p class="mb-6">Sign in to continue into your platform or tenant workspace.</p>
+            <h4 class="mb-1">Welcome to {{ config('branding.display_name') }}</h4>
+            <p class="mb-6">Sign in to your automotive business workspace.</p>
 
             <form action="{{ route('login.submit') }}" method="POST">
     @csrf
 
               <div class="mb-6 form-control-validation">
-                <label for="email" class="form-label">Email or Username</label>
+                <label for="email" class="form-label">Email</label>
                 <input
   type="email"
   class="form-control"
